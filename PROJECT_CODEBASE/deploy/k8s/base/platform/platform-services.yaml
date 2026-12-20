@@ -1,0 +1,689 @@
+# AIOps Platform Deployables (A11, ADR-07, BR-22):
+#   0. ops-db-migrate Job (admin/migrator DSN ONLY)
+#   1. operations-api (FastAPI, ops_runtime DSN)
+#   2. intelligence-worker (CPU ML + Context Builder + Hybrid RAG, ops_runtime DSN, read-only K8s discovery)
+#   3. recovery-executor (isolated actuator, ops_runtime DSN, OBSERVE_ONLY default, aiops-executor-sa)
+#   4. recovery-verifier (independent 3x30s probe + HMAC receipt signer, ops_verifier DSN)
+#   5. operations-console (React 18 + TS + Vite static UI + API reverse proxy)
+
+# --- 0. ServiceAccounts & Read-Only Worker Discovery RBAC ---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aiops-migrator-sa
+  namespace: aiops-platform
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aiops-api-sa
+  namespace: aiops-platform
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aiops-worker-sa
+  namespace: aiops-platform
+automountServiceAccountToken: true
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aiops-verifier-sa
+  namespace: aiops-platform
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aiops-console-sa
+  namespace: aiops-platform
+automountServiceAccountToken: false
+---
+# Read-only K8s discovery in app-workload for intelligence-worker (BR-02; zero write permissions)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aiops-worker-discovery-role
+  namespace: app-workload
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: aiops-worker-discovery-binding
+  namespace: app-workload
+subjects:
+  - kind: ServiceAccount
+    name: aiops-worker-sa
+    namespace: aiops-platform
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: aiops-worker-discovery-role
+---
+# --- 0b. Database Schema & Least-Privilege Role Migration Job ---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ops-db-migrate
+  namespace: aiops-platform
+  labels:
+    app: ops-db-migrate
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels:
+        app: ops-db-migrate
+    spec:
+      serviceAccountName: aiops-migrator-sa
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: migrate
+          image: aiops/platform-worker:0.1.0
+          command: ["python", "-m", "api.migrations.migrate"]
+          env:
+            - name: OPS_DB_ADMIN_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: ops_admin_dsn
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+---
+# --- 1. operations-api ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: operations-api
+  namespace: aiops-platform
+  labels:
+    app: operations-api
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+  selector:
+    app: operations-api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: operations-api
+  namespace: aiops-platform
+  labels:
+    app: operations-api
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: operations-api
+  template:
+    metadata:
+      labels:
+        app: operations-api
+    spec:
+      serviceAccountName: aiops-api-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: operations-api
+          image: aiops/operations-api:0.1.0
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: OPS_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: ops_runtime_dsn
+            - name: APP_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: app_ro_dsn
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: jwt_secret
+            - name: VERIFIER_HMAC_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: verifier_hmac_secret
+            - name: VERIFIER_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: verifier_service_token
+            - name: INTELLIGENCE_WORKER_ASK_URL
+              value: http://intelligence-worker.aiops-platform.svc.cluster.local:8090/internal/ask
+            - name: AIOPS_INTERNAL_ASK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: verifier_service_token
+            - name: PROMETHEUS_URL
+              value: http://prometheus.aiops-observability.svc.cluster.local:9090
+            - name: LOKI_URL
+              value: http://loki.aiops-observability.svc.cluster.local:3100
+            - name: TEMPO_URL
+              value: http://tempo.aiops-observability.svc.cluster.local:3200
+            - name: MINIO_ENDPOINT
+              value: http://minio.aiops-observability.svc.cluster.local:9000
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              cpu: 400m
+              memory: 512Mi
+---
+# --- 2. intelligence-worker ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: intelligence-worker
+  namespace: aiops-platform
+  labels:
+    app: intelligence-worker
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  ports:
+    - name: ask-http
+      port: 8090
+      targetPort: 8090
+  selector:
+    app: intelligence-worker
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: intelligence-worker
+  namespace: aiops-platform
+  labels:
+    app: intelligence-worker
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: intelligence-worker
+  template:
+    metadata:
+      labels:
+        app: intelligence-worker
+    spec:
+      serviceAccountName: aiops-worker-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: intelligence-worker
+          image: aiops/platform-worker:0.1.0
+          command: ["python", "-m", "worker.main"]
+          ports:
+            - containerPort: 8090
+              name: ask-http
+          env:
+            - name: OPS_DB_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: ops_worker_dsn
+            - name: APP_DB_RO_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: app_ro_dsn
+            - name: PROMETHEUS_URL
+              value: http://prometheus.aiops-observability.svc.cluster.local:9090
+            - name: LOKI_URL
+              value: http://loki.aiops-observability.svc.cluster.local:3100
+            - name: TEMPO_URL
+              value: http://tempo.aiops-observability.svc.cluster.local:3200
+            - name: AUTOMATION_MODE
+              value: OBSERVE_ONLY
+            - name: OMP_NUM_THREADS
+              value: "1"
+            - name: AIOPS_EMBEDDER_MODEL_DIR
+              value: /app/platform/worker/retrieval/models/all-MiniLM-L6-v2
+            - name: AIOPS_INTERNAL_ASK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: verifier_service_token
+          livenessProbe:
+            exec:
+              command: ["python", "-m", "shared.heartbeat", "--check", "--mode", "liveness", "--max-age", "120"]
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command: ["python", "-m", "shared.heartbeat", "--check", "--mode", "readiness", "--max-age", "90"]
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 150m
+              memory: 256Mi
+            limits:
+              cpu: 600m
+              memory: 640Mi
+---
+# --- 3. recovery-executor (strictly isolated actuator; OBSERVE_ONLY default) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recovery-executor
+  namespace: aiops-platform
+  labels:
+    app: recovery-executor
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: recovery-executor
+  template:
+    metadata:
+      labels:
+        app: recovery-executor
+    spec:
+      serviceAccountName: aiops-executor-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: recovery-executor
+          image: aiops/platform-worker:0.1.0
+          command: ["python", "-m", "executor.main"]
+          env:
+            - name: OPS_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: ops_executor_dsn
+            - name: APP_DB_RO_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: app_ro_dsn
+            - name: EXECUTOR_ADAPTER_MODE
+              value: kubernetes
+            - name: AIOPS_EXECUTION_MODE
+              value: OBSERVE_ONLY
+          livenessProbe:
+            exec:
+              command: ["python", "-m", "shared.heartbeat", "--check", "--mode", "liveness", "--max-age", "120"]
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command: ["python", "-m", "shared.heartbeat", "--check", "--mode", "readiness", "--max-age", "90"]
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+# --- 4. recovery-verifier (independent synthetic probe + HMAC receipt signer) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recovery-verifier
+  namespace: aiops-platform
+  labels:
+    app: recovery-verifier
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: recovery-verifier
+  template:
+    metadata:
+      labels:
+        app: recovery-verifier
+    spec:
+      serviceAccountName: aiops-verifier-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: recovery-verifier
+          image: aiops/platform-worker:0.1.0
+          command: ["python", "-m", "verifier.main"]
+          env:
+            - name: OPS_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: ops_verifier_dsn
+            - name: APP_DB_RO_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: app_ro_dsn
+            - name: OPERATIONS_API_URL
+              value: http://operations-api.aiops-platform.svc.cluster.local:8000
+            - name: BOOKING_GATEWAY_URL
+              value: http://booking-gateway.app-workload.svc.cluster.local:8001
+            - name: ORDER_PROCESSOR_URL
+              value: http://order-processor.app-workload.svc.cluster.local:8010
+            - name: PROMETHEUS_URL
+              value: http://prometheus.aiops-observability.svc.cluster.local:9090
+            - name: VERIFIER_HMAC_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: verifier_hmac_secret
+            - name: VERIFIER_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: verifier_service_token
+            - name: INTELLIGENCE_WORKER_ASK_URL
+              value: http://intelligence-worker.aiops-platform.svc.cluster.local:8090/internal/ask
+            - name: AIOPS_INTERNAL_ASK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: verifier_service_token
+          livenessProbe:
+            exec:
+              command: ["python", "-m", "shared.heartbeat", "--check", "--mode", "liveness", "--max-age", "120"]
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command: ["python", "-m", "shared.heartbeat", "--check", "--mode", "readiness", "--max-age", "90"]
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+# --- 5. operations-console ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: operations-console
+  namespace: aiops-platform
+  labels:
+    app: operations-console
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+  selector:
+    app: operations-console
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: operations-console
+  namespace: aiops-platform
+  labels:
+    app: operations-console
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: operations-console
+  template:
+    metadata:
+      labels:
+        app: operations-console
+    spec:
+      serviceAccountName: aiops-console-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+      containers:
+        - name: operations-console
+          image: aiops/operations-console:0.1.0
+          ports:
+            - containerPort: 8080
+              name: http
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 192Mi
+---
+# --- 6. mutation-broker (sole ordinary Kubernetes writer; dispatch DISABLED by default) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mutation-broker
+  namespace: aiops-platform
+  labels:
+    app: mutation-broker
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mutation-broker
+  template:
+    metadata:
+      labels:
+        app: mutation-broker
+    spec:
+      serviceAccountName: aiops-broker-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: mutation-broker
+          image: aiops/platform-worker:0.1.0
+          command: ["python", "-m", "broker.main"]
+          env:
+            - name: OPS_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: ops_broker_dsn
+            - name: AIOPS_BROKER_DISPATCH_MODE
+              value: DISABLED
+            - name: APP_WORKLOAD_NAMESPACE
+              value: app-workload
+          livenessProbe:
+            exec:
+              command: ["python", "-m", "shared.heartbeat", "--check", "--mode", "liveness", "--max-age", "120"]
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command: ["python", "-m", "shared.heartbeat", "--check", "--mode", "readiness", "--max-age", "90"]
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 200m
+              memory: 192Mi
+---
+# --- 7. remediation-admission-webhook (independent fail-closed dynamic validator) ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: remediation-admission-webhook
+  namespace: aiops-platform
+  labels:
+    app: remediation-admission-webhook
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  ports:
+    - name: https
+      port: 443
+      targetPort: 8081
+  selector:
+    app: remediation-admission-webhook
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: remediation-admission-webhook
+  namespace: aiops-platform
+  labels:
+    app: remediation-admission-webhook
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: remediation-admission-webhook
+  template:
+    metadata:
+      labels:
+        app: remediation-admission-webhook
+    spec:
+      serviceAccountName: aiops-webhook-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: remediation-admission-webhook
+          image: aiops/platform-worker:0.1.0
+          command:
+            - /bin/sh
+            - -c
+            - |
+              if [ -f /etc/webhook/certs/tls.crt ] && [ -f /etc/webhook/certs/tls.key ]; then
+                exec uvicorn webhook.app:app --host 0.0.0.0 --port 8081 --ssl-certfile /etc/webhook/certs/tls.crt --ssl-keyfile /etc/webhook/certs/tls.key
+              elif [ "${WEBHOOK_ALLOW_INSECURE_HTTP:-false}" = "true" ]; then
+                exec uvicorn webhook.app:app --host 0.0.0.0 --port 8081
+              else
+                echo "FND-01 fail-closed: webhook TLS certificate /etc/webhook/certs/tls.{crt,key} required" >&2
+                exit 1
+              fi
+          ports:
+            - containerPort: 8081
+              name: https
+          env:
+            - name: OPS_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ops-db-credentials
+                  key: ops_readonly_dsn
+          volumeMounts:
+            - name: webhook-tls
+              mountPath: /etc/webhook/certs
+              readOnly: true
+          startupProbe:
+            exec:
+              command: ["python", "-c", "import urllib.request, ssl; ctx=ssl._create_unverified_context(); assert urllib.request.urlopen('https://127.0.0.1:8081/health/live', context=ctx, timeout=4).status == 200"]
+            initialDelaySeconds: 4
+            periodSeconds: 5
+            timeoutSeconds: 6
+            failureThreshold: 12
+          livenessProbe:
+            exec:
+              command: ["python", "-c", "import urllib.request, ssl; ctx=ssl._create_unverified_context(); assert urllib.request.urlopen('https://127.0.0.1:8081/health/live', context=ctx, timeout=4).status == 200"]
+            initialDelaySeconds: 12
+            periodSeconds: 15
+            timeoutSeconds: 6
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command: ["python", "-c", "import urllib.request, ssl; ctx=ssl._create_unverified_context(); assert urllib.request.urlopen('https://127.0.0.1:8081/health/ready', context=ctx, timeout=4).status == 200"]
+            initialDelaySeconds: 12
+            periodSeconds: 15
+            timeoutSeconds: 6
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 200m
+              memory: 192Mi
+      volumes:
+        - name: webhook-tls
+          secret:
+            secretName: webhook-tls
+            optional: true

@@ -1,0 +1,19 @@
+# Narrowly scoped egress allowing ONLY intelligence-worker to reach the host-loopback
+# authenticated Ollama proxy via Docker Desktop's local VM bridge (no LAN bind, no general egress).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-worker-local-ollama-proxy
+  namespace: aiops-platform
+spec:
+  podSelector:
+    matchLabels:
+      app: intelligence-worker
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 192.168.65.254/32
+      ports:
+        - protocol: TCP
+          port: 11435

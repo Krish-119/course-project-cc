@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiops.local/contracts/schemas/action_proposal_v1.schema.json",
+  "title": "ActionProposalV1",
+  "type": "object",
+  "required": [
+    "action_id",
+    "incident_id",
+    "analysis_id",
+    "policy_id",
+    "idempotency_key",
+    "action_type",
+    "target_namespace",
+    "target_workload",
+    "expected_k8s_uid",
+    "expected_resource_version",
+    "pre_image_json",
+    "proposed_change_json",
+    "action_digest",
+    "state",
+    "expires_at_utc"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "action_id": { "type": "string" },
+    "incident_id": { "type": "string" },
+    "analysis_id": { "type": "string" },
+    "policy_id": { "type": "string" },
+    "idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "action_type": {
+      "enum": [
+        "RESTORE_POOL_PROFILE",
+        "ROLLBACK_IMAGE_DIGEST",
+        "CONTROLLED_ROLLING_RESTART",
+        "COMPENSATING_REVERT",
+        "ESCALATE"
+      ]
+    },
+    "target_namespace": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "target_workload": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "expected_k8s_uid": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "expected_resource_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "pre_image_json": { "type": "object" },
+    "proposed_change_json": { "type": "object" },
+    "pool_budget_json": { "type": ["object", "null"] },
+    "action_digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "state": {
+      "enum": [
+        "PROPOSED_AWAITING_APPROVAL",
+        "AUTHORIZED",
+        "CLAIMED",
+        "SUBMITTED",
+        "OBSERVED",
+        "VERIFIED_RECOVERY",
+        "MITIGATED_TRANSIENT",
+        "FAILED",
+        "REJECTED_BY_POLICY",
+        "SUPERSEDED",
+        "VERIFICATION_INCONCLUSIVE"
+      ]
+    },
+    "approved_by": { "type": ["string", "null"] },
+    "approved_at_utc": { "type": ["string", "null"], "format": "date-time" },
+    "k8s_receipt_json": { "type": ["object", "null"] },
+    "expires_at_utc": { "type": "string", "format": "date-time" },
+    "created_at_utc": { "type": "string", "format": "date-time" },
+    "updated_at_utc": { "type": "string", "format": "date-time" }
+  }
+}

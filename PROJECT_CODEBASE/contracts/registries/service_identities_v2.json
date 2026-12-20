@@ -1,0 +1,166 @@
+{
+  "version": "2.0.0",
+  "normative_source": "01_FINAL_ENGINEERING_PLAN.md & Stage 5/6/9",
+  "deployable_count": 7,
+  "database_role_count": 10,
+  "deployables": [
+    {
+      "service_id": "operations-api",
+      "namespace": "aiops-platform",
+      "service_account": "aiops-api-sa",
+      "db_role": "ops_api",
+      "replica_authority": "operator_only_no_auto_workload_writes",
+      "owns": [
+        "application_registration",
+        "cluster_registration",
+        "policies_and_controls",
+        "authenticated_reads_and_commands",
+        "approvals",
+        "notification_subscriptions"
+      ],
+      "k8s_write_verbs": [],
+      "prohibited": [
+        "kubernetes_workload_mutations",
+        "mutating_action_receipts_or_verifications_or_audit_history",
+        "ddl_or_role_escalation"
+      ],
+      "functional_readiness": "API process ready with ops_db connectivity and read path healthy; remains ready for read-only history during downstream remediation outage"
+    },
+    {
+      "service_id": "intelligence-worker",
+      "namespace": "aiops-platform",
+      "service_account": "aiops-worker-sa",
+      "db_role": "ops_worker",
+      "owns": [
+        "per_pod_and_node_discovery",
+        "telemetry_source_health",
+        "continuous_sli_windows",
+        "incident_correlation",
+        "frozen_evidence_snapshots",
+        "dependency_graph_and_model_ranking",
+        "bounded_optional_retrieval"
+      ],
+      "k8s_write_verbs": [],
+      "k8s_read_verbs": ["get", "list", "watch"],
+      "prohibited": [
+        "kubernetes_mutations",
+        "workload_db_writes",
+        "shell_execution",
+        "blocking_core_diagnosis_on_optional_llm"
+      ],
+      "functional_readiness": "Worker loop heartbeat progressing within lease budget; transitions to DEGRADED on optional modality outage"
+    },
+    {
+      "service_id": "recovery-executor",
+      "namespace": "aiops-platform",
+      "service_account": "aiops-executor-sa",
+      "db_role": "ops_executor",
+      "owns": [
+        "validate_typed_proposal",
+        "collect_preconditions_and_uid_rv",
+        "orchestrate_intent_to_mutation_broker",
+        "track_ambiguous_reconciliation"
+      ],
+      "k8s_write_verbs": [],
+      "prohibited": [
+        "ordinary_kubernetes_write_credentials",
+        "direct_k8s_api_patch_put_delete",
+        "writing_hypotheses_or_verifications"
+      ],
+      "functional_readiness": "NOT_READY_FOR_WRITES whenever policy, DB, broker, or admission prerequisites are unavailable"
+    },
+    {
+      "service_id": "mutation-broker",
+      "namespace": "aiops-platform",
+      "service_account": "aiops-broker-sa",
+      "db_role": "ops_broker",
+      "owns": [
+        "claim_single_fenced_permit",
+        "recheck_global_and_scoped_kill_switches",
+        "reread_target_uid_rv_and_policy_generations",
+        "submit_exact_typed_kubernetes_operation",
+        "emit_immutable_intent_response_readback_receipts"
+      ],
+      "k8s_write_verbs": ["patch", "update"],
+      "operational_dispatch_default": "DISABLED",
+      "prohibited": [
+        "generic_json_patch",
+        "shell_or_exec_or_direct_pod_deletion",
+        "bypassing_remediation_admission_webhook",
+        "mutating_webhook_ca_or_configuration"
+      ],
+      "functional_readiness": "Sole ordinary platform writer identity; dispatch disabled unless explicit isolated TEST_ONLY or separate governance authorization exists"
+    },
+    {
+      "service_id": "remediation-admission-webhook",
+      "namespace": "aiops-platform",
+      "service_account": "aiops-webhook-sa",
+      "db_role": "ops_readonly",
+      "owns": [
+        "independent_dynamic_admission_validation",
+        "canonical_old_to_new_semantic_diff_verification",
+        "live_permit_and_policy_generation_verification",
+        "immutable_image_digest_and_hpa_ownership_guards"
+      ],
+      "k8s_write_verbs": [],
+      "failure_policy": "Fail",
+      "match_policy": "Exact",
+      "prohibited": [
+        "relying_solely_on_mutable_object_labels",
+        "runtime_self_disable_or_ca_rewrite_by_broker"
+      ],
+      "functional_readiness": "TLS serving cert valid and permit verification DB/cache reachable; fails closed on matched broker mutations when unhealthy"
+    },
+    {
+      "service_id": "recovery-verifier",
+      "namespace": "aiops-platform",
+      "service_account": "aiops-verifier-sa",
+      "db_role": "ops_verifier",
+      "owns": [
+        "fresh_business_sli_probes",
+        "mechanism_clearance_checks",
+        "desired_state_convergence",
+        "business_integrity_verification",
+        "relapse_window_observation",
+        "signed_verification_receipts_and_attribution"
+      ],
+      "k8s_write_verbs": [],
+      "prohibited": [
+        "executor_or_broker_db_writes",
+        "inferring_recovery_from_http_200_or_pod_ready_alone",
+        "attributing_native_or_cleanup_to_aiops"
+      ],
+      "functional_readiness": "Independent probe runner + HMAC signing identity; marks INCONCLUSIVE if required evidence source is unavailable"
+    },
+    {
+      "service_id": "operations-console",
+      "namespace": "aiops-platform",
+      "service_account": "aiops-console-sa",
+      "db_role": null,
+      "owns": [
+        "17_linkable_operator_surfaces",
+        "role_aware_ui_workflows",
+        "url_linked_filters_and_time_windows",
+        "explicit_degraded_unavailable_unsupported_states"
+      ],
+      "k8s_write_verbs": [],
+      "prohibited": [
+        "direct_database_or_prometheus_or_loki_or_tempo_access",
+        "fabricating_telemetry_or_executable_buttons_for_unqualified_actions"
+      ],
+      "functional_readiness": "Static bundle + reverse proxy to operations-api serving HTTP 200 with live API health awareness"
+    }
+  ],
+  "database_roles": [
+    {"role": "ops_migrator", "superuser": false, "runtime_pod_access": false, "purpose": "Schema DDL migrations only; unavailable to runtime pods"},
+    {"role": "ops_api", "superuser": false, "runtime_pod_access": true, "purpose": "Application/incident/policy/approval commands; denied audit/receipt/verification mutations"},
+    {"role": "ops_worker", "superuser": false, "runtime_pod_access": true, "purpose": "Discovery, SLI windows, evidence snapshots, diagnoses, hypotheses, job queue"},
+    {"role": "ops_executor", "superuser": false, "runtime_pod_access": true, "purpose": "Proposal validation, permit preparation, reconciliation orchestration; denied hypotheses/verifications"},
+    {"role": "ops_broker", "superuser": false, "runtime_pod_access": true, "purpose": "Permit claim, dispatch attempts, append-only action receipts"},
+    {"role": "ops_verifier", "superuser": false, "runtime_pod_access": true, "purpose": "Verification runs and orthogonal recovery attributions only; denied action attempts/approvals"},
+    {"role": "ops_notifier", "superuser": false, "runtime_pod_access": true, "purpose": "Notification channel delivery queue and attempt logs only"},
+    {"role": "ops_audit_writer", "superuser": false, "runtime_pod_access": true, "purpose": "Insert-only audit_events and outbox audit log writer"},
+    {"role": "ops_readonly", "superuser": false, "runtime_pod_access": true, "purpose": "Read-only console reporting & admission webhook permit read"},
+    {"role": "ops_backup", "superuser": false, "runtime_pod_access": false, "purpose": "Backup and fresh-target restore verification outside app runtime"}
+  ]
+}

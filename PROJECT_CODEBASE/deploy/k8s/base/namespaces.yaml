@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: app-workload
+  labels:
+    kubernetes.io/metadata.name: app-workload
+    aiops.project/tier: workload
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aiops-observability
+  labels:
+    kubernetes.io/metadata.name: aiops-observability
+    aiops.project/tier: observability
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aiops-platform
+  labels:
+    kubernetes.io/metadata.name: aiops-platform
+    aiops.project/tier: platform

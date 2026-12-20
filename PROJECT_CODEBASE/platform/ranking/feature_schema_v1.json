@@ -1,0 +1,30 @@
+{
+  "schema_version": "feature_schema_v1",
+  "dimension": 18,
+  "anti_leakage_guarantees": [
+    "zero_service_names",
+    "zero_release_ids",
+    "zero_scenario_labels",
+    "zero_future_timestamps"
+  ],
+  "features": [
+    {"idx": 0, "id": "f01", "name": "z_local_self_time_p95", "domain": "[-5, 10]"},
+    {"idx": 1, "id": "f02", "name": "z_pool_acquire_p95", "domain": "[-5, 10]"},
+    {"idx": 2, "id": "f03", "name": "z_sql_exec_p95", "domain": "[-5, 10]"},
+    {"idx": 3, "id": "f04", "name": "pool_vs_sql_ratio", "domain": "[0, 1]"},
+    {"idx": 4, "id": "f05", "name": "pool_saturation_ratio", "domain": "[0, 1]"},
+    {"idx": 5, "id": "f06", "name": "db_lock_waiters_norm", "domain": "[0, 1]"},
+    {"idx": 6, "id": "f07", "name": "db_conn_headroom_ratio", "domain": "[0, 1]"},
+    {"idx": 7, "id": "f08", "name": "z_local_error_rate", "domain": "[-5, 10]"},
+    {"idx": 8, "id": "f09", "name": "z_log_pool_timeout_rate", "domain": "[-5, 10]"},
+    {"idx": 9, "id": "f10", "name": "z_log_lock_timeout_rate", "domain": "[-5, 10]"},
+    {"idx": 10, "id": "f11", "name": "z_log_handler_err_rate", "domain": "[-5, 10]"},
+    {"idx": 11, "id": "f12", "name": "if_multivariate_score", "domain": "[0, 1]"},
+    {"idx": 12, "id": "f13", "name": "recent_release_flag", "domain": "{0, 1}"},
+    {"idx": 13, "id": "f14", "name": "release_x_local_anom", "domain": "[0, 10]"},
+    {"idx": 14, "id": "f15", "name": "child_wait_ratio", "domain": "[0, 1]"},
+    {"idx": 15, "id": "f16", "name": "missing_server_span_rate", "domain": "[0, 1]"},
+    {"idx": 16, "id": "f17", "name": "modality_coverage", "domain": "[0, 1]"},
+    {"idx": 17, "id": "f18", "name": "mechanism_contradiction_penalty", "domain": "[0, 1]"}
+  ]
+}

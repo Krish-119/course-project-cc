@@ -1,0 +1,30 @@
+FROM python:3.12-slim
+
+ARG SERVICE_CMD="python -m worker.main"
+
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app/platform \
+    SERVICE_CMD=${SERVICE_CMD}
+
+COPY platform/shared/requirements-platform.txt /tmp/requirements-platform.txt
+RUN pip install --no-cache-dir -r /tmp/requirements-platform.txt onnxruntime==1.31.1 tokenizers==0.23.3
+
+COPY contracts /app/contracts
+COPY knowledge /app/knowledge
+COPY platform/shared /app/platform/shared
+COPY platform/api/migrations /app/platform/api/migrations
+COPY platform/context /app/platform/context
+COPY platform/ranking /app/platform/ranking
+COPY platform/policy /app/platform/policy
+COPY platform/worker /app/platform/worker
+COPY platform/executor /app/platform/executor
+COPY platform/broker /app/platform/broker
+COPY platform/webhook /app/platform/webhook
+COPY platform/verifier /app/platform/verifier
+
+RUN useradd --create-home --uid 10001 aiops && mkdir -p /app/data/bundles && chown -R aiops:aiops /app
+USER aiops
+
+CMD ["sh", "-c", "${SERVICE_CMD}"]

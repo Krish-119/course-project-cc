@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiops.local/contracts/schemas/context_bundle_v1.schema.json",
+  "title": "ContextBundleV1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "incident_id",
+    "app_id",
+    "operation",
+    "window_start_utc",
+    "window_end_utc",
+    "analysis_cutoff_utc",
+    "observed_at_utc",
+    "trigger_symptom",
+    "workload_context",
+    "baseline_ref",
+    "components",
+    "edges",
+    "evidence",
+    "coverage",
+    "contradictions",
+    "query_failures",
+    "context_digest"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "incident_id": { "type": "string" },
+    "app_id": { "type": "string" },
+    "operation": { "type": "string" },
+    "event_onset_estimate_utc": { "type": ["string", "null"], "format": "date-time" },
+    "window_start_utc": { "type": "string", "format": "date-time" },
+    "window_end_utc": { "type": "string", "format": "date-time" },
+    "analysis_cutoff_utc": { "type": "string", "format": "date-time" },
+    "observed_at_utc": { "type": "string", "format": "date-time" },
+    "clock_skew_ms": { "type": "number" },
+    "trigger_symptom": { "type": "string" },
+    "workload_context": {
+      "type": "object",
+      "required": ["offered_rps", "load_tier", "replicas_by_service"],
+      "properties": {
+        "offered_rps": { "type": "number", "minimum": 0 },
+        "load_tier": { "enum": ["low", "med", "high", "out_of_distribution"] },
+        "replicas_by_service": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "recent_hpa_events": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "baseline_ref": { "type": "string" },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["component_uid", "component_type", "image_digest", "pool_profile_id", "revision_age_seconds"],
+        "properties": {
+          "component_uid": { "type": "string" },
+          "component_type": { "enum": ["service", "database"] },
+          "image_digest": { "type": ["string", "null"] },
+          "pool_profile_id": { "type": ["string", "null"] },
+          "revision_age_seconds": { "type": ["integer", "null"] },
+          "pod_restarts_window": { "type": "integer" }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["caller", "callee", "sample_count", "error_count", "mean_wait_ratio", "missing_server_span_rate"],
+        "properties": {
+          "caller": { "type": "string" },
+          "callee": { "type": "string" },
+          "sample_count": { "type": "integer" },
+          "error_count": { "type": "integer" },
+          "mean_wait_ratio": { "type": "number" },
+          "missing_server_span_rate": { "type": "number" }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "group_id",
+          "modality",
+          "component_uid",
+          "measure",
+          "unit",
+          "value",
+          "event_utc",
+          "first_seen_utc",
+          "source_ref"
+        ],
+        "properties": {
+          "evidence_id": { "type": "string" },
+          "group_id": { "type": "string" },
+          "modality": { "enum": ["metric", "log", "trace", "k8s_event", "db_stat"] },
+          "component_uid": { "type": "string" },
+          "measure": { "type": "string" },
+          "unit": { "type": "string" },
+          "value": { "type": ["number", "string", "null"] },
+          "event_utc": { "type": "string", "format": "date-time" },
+          "first_seen_utc": { "type": "string", "format": "date-time" },
+          "source_ref": { "type": "string" },
+          "trace_id": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["component_uid", "modality", "expected_samples", "received_samples", "lag_ms", "status"],
+        "properties": {
+          "component_uid": { "type": "string" },
+          "modality": { "enum": ["metric", "log", "trace", "db_stat"] },
+          "expected_samples": { "type": "integer" },
+          "received_samples": { "type": "integer" },
+          "lag_ms": { "type": ["number", "null"] },
+          "status": { "enum": ["AVAILABLE", "PARTIAL", "UNAVAILABLE", "STALE"] }
+        }
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "description", "supporting_ids", "contradicting_ids"],
+        "properties": {
+          "code": { "type": "string" },
+          "description": { "type": "string" },
+          "supporting_ids": { "type": "array", "items": { "type": "string" } },
+          "contradicting_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "query_failures": { "type": "array", "items": { "type": "object" } },
+    "context_digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+  }
+}

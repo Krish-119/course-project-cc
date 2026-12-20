@@ -1,0 +1,46 @@
+# Independent Dynamic ValidatingWebhookConfiguration (Stage 6/9 W2/W10, S8-05, AUD-03)
+# Scoped strictly via namespaceSelector (app-workload) and matchConditions (broker/executor SAs)
+# so cluster control-plane (kube-system) and platform namespaces can NEVER be bricked.
+# Bootstrap script injects self-signed TLS caBundle before applying in KIND.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: aiops-remediation-webhook-guard
+  labels:
+    app.kubernetes.io/name: remediation-admission-webhook
+    app.kubernetes.io/part-of: aiops-platform
+webhooks:
+  - name: validate.remediation.aiops.local
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    timeoutSeconds: 5
+    failurePolicy: Fail
+    matchPolicy: Exact
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: app-workload
+    matchConditions:
+      - name: aiops-mutation-principals-only
+        expression: "request.userInfo.username in ['system:serviceaccount:aiops-platform:aiops-broker-sa', 'system:serviceaccount:aiops-platform:aiops-executor-sa']"
+    clientConfig:
+      service:
+        name: remediation-admission-webhook
+        namespace: aiops-platform
+        path: /validate
+        port: 443
+    rules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["UPDATE"]
+        resources: ["deployments"]
+        scope: "Namespaced"
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["UPDATE"]
+        resources: ["configmaps", "services", "persistentvolumeclaims"]
+        scope: "Namespaced"
+      - apiGroups: ["networking.k8s.io"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE", "DELETE"]
+        resources: ["networkpolicies"]
+        scope: "Namespaced"

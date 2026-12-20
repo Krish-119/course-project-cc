@@ -1,0 +1,73 @@
+{
+  "manifest_version": "2.0.0",
+  "generated_at_utc": "2026-12-13T23:36:00Z",
+  "project": "Intelligent AIOps Platform for Cloud Root Cause Analysis and Autonomous Remediation",
+  "budget_inr": 0,
+  "primary_profile": {
+    "profile_id": "primary-kind-local",
+    "kind_node_image": "kindest/node:v1.35.0",
+    "calico_version": "v3.29.1",
+    "metrics_server_image": "registry.k8s.io/metrics-server/metrics-server:v0.7.2",
+    "prometheus_image": "prom/prometheus:v2.55.1",
+    "loki_image": "grafana/loki:3.2.1",
+    "tempo_image": "grafana/tempo:2.6.1",
+    "otel_collector_image": "otel/opentelemetry-collector-contrib:0.114.0",
+    "minio_image": "cgr.dev/chainguard/minio:latest"
+  },
+  "compatibility_profiles": {
+    "pinned_legacy_reference": {
+      "kind_node_image": "kindest/node:v1.31.2",
+      "qualified": false,
+      "note": "Reference compatibility pin; primary verified cluster profile is kindest/node:v1.35.0"
+    }
+  },
+  "host_runtime_verified": {
+    "python_host": "3.13.2",
+    "python_container": "3.12-slim",
+    "node": "26.13.1",
+    "uv": "0.12.20",
+    "docker": "29.8.0",
+    "kind_cli": "0.33.0",
+    "kubectl": "1.36.1",
+    "kustomize": "5.8.1",
+    "playwright_cli": "0.1.25",
+    "pytorch": "2.11.0+cu128"
+  },
+  "deployables": [
+    "operations-api",
+    "intelligence-worker",
+    "recovery-executor",
+    "mutation-broker",
+    "remediation-admission-webhook",
+    "recovery-verifier",
+    "operations-console"
+  ],
+  "pinned_images": {
+    "app_postgres": "postgres:16.6-alpine",
+    "ops_postgres": "pgvector/pgvector:pg16",
+    "otel_collector": "otel/opentelemetry-collector-contrib:0.114.0",
+    "prometheus": "prom/prometheus:v2.55.1",
+    "loki": "grafana/loki:3.2.1",
+    "tempo": "grafana/tempo:2.6.1",
+    "minio": "cgr.dev/chainguard/minio:latest",
+    "postgres_exporter": "prometheuscommunity/postgres-exporter:v0.16.0"
+  },
+  "schemas": {
+    "context_bundle_v1": "contracts/schemas/context_bundle_v1.schema.json",
+    "diagnosis_v1": "contracts/schemas/diagnosis_v1.schema.json",
+    "action_proposal_v1": "contracts/schemas/action_proposal_v1.schema.json",
+    "verification_receipt_v1": "contracts/schemas/verification_receipt_v1.schema.json",
+    "target_identity_v2": "contracts/schemas/target_identity_v2.schema.json",
+    "evidence_snapshot_v2": "contracts/schemas/evidence_snapshot_v2.schema.json",
+    "diagnosis_v2": "contracts/schemas/diagnosis_v2.schema.json",
+    "permit_and_webhook_v2": "contracts/schemas/permit_and_webhook_v2.schema.json",
+    "verification_receipt_v2": "contracts/schemas/verification_receipt_v2.schema.json"
+  },
+  "registries": {
+    "service_identities": "contracts/registries/service_identities_v2.json",
+    "failure_catalogue": "contracts/registries/failure_catalogue_v2.json",
+    "action_registry": "contracts/registries/action_registry_v2.json",
+    "state_machines": "contracts/registries/state_machines_v2.json",
+    "traceability_matrix": "contracts/registries/traceability_matrix_v2.json"
+  }
+}

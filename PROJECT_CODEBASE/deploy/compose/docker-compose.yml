@@ -1,0 +1,263 @@
+name: aiops-local
+
+services:
+  app-postgres:
+    image: postgres:16.6-alpine
+    container_name: aiops-app-postgres
+    environment:
+      POSTGRES_DB: app_db
+      POSTGRES_USER: app_writer
+      POSTGRES_PASSWORD: dev_app_writer_change_me
+    command:
+      - postgres
+      - -c
+      - max_connections=100
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - log_lock_waits=on
+    ports:
+      - "5432:5432"
+    volumes:
+      - app_pg_data:/var/lib/postgresql/data
+      - ../../workload/db/init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_writer -d app_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    mem_limit: 256m
+    cpus: 0.5
+    networks:
+      - aiops_net
+
+  ops-postgres:
+    image: pgvector/pgvector:pg16
+    container_name: aiops-ops-postgres
+    environment:
+      POSTGRES_DB: ops_db
+      POSTGRES_USER: ops_api
+      POSTGRES_PASSWORD: dev_ops_api_change_me
+    command:
+      - postgres
+      - -c
+      - max_connections=100
+      - -c
+      - shared_buffers=128MB
+    ports:
+      - "5433:5432"
+    volumes:
+      - ops_pg_data:/var/lib/postgresql/data
+      - ../observability/ops-db-init.sql:/docker-entrypoint-initdb.d/001_extensions.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ops_api -d ops_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    mem_limit: 384m
+    cpus: 0.5
+    networks:
+      - aiops_net
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.16.0
+    container_name: aiops-postgres-exporter
+    environment:
+      DATA_SOURCE_NAME: postgresql://app_reader:dev_app_reader_change_me@app-postgres:5432/app_db?sslmode=disable
+    depends_on:
+      app-postgres:
+        condition: service_healthy
+    ports:
+      - "9187:9187"
+    mem_limit: 64m
+    cpus: 0.2
+    networks:
+      - aiops_net
+
+  tempo:
+    image: grafana/tempo:2.6.1
+    container_name: aiops-tempo
+    command: ["-config.file=/etc/tempo/tempo-config.yaml"]
+    volumes:
+      - ../observability/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
+      - tempo_data:/var/tempo
+    ports:
+      - "3200:3200"
+    mem_limit: 256m
+    cpus: 0.4
+    networks:
+      - aiops_net
+
+  loki:
+    image: grafana/loki:3.2.1
+    container_name: aiops-loki
+    command: ["-config.file=/etc/loki/loki-config.yaml"]
+    volumes:
+      - ../observability/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - loki_data:/loki
+    ports:
+      - "3100:3100"
+    mem_limit: 256m
+    cpus: 0.4
+    networks:
+      - aiops_net
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.114.0
+    container_name: aiops-otel-collector
+    command: ["--config=/etc/otelcol-contrib/otel-collector.yaml"]
+    volumes:
+      - ../observability/otel-collector.yaml:/etc/otelcol-contrib/otel-collector.yaml:ro
+    depends_on:
+      - tempo
+      - loki
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "8888:8888"
+    mem_limit: 256m
+    cpus: 0.4
+    networks:
+      - aiops_net
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: aiops-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=24h
+      - --storage.tsdb.retention.size=2GB
+      - --web.enable-lifecycle
+    volumes:
+      - ../observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom_data:/prometheus
+    ports:
+      - "9090:9090"
+    mem_limit: 384m
+    cpus: 0.5
+    networks:
+      - aiops_net
+
+  availability-service:
+    build:
+      context: ../../workload
+      dockerfile: Dockerfile
+      args:
+        SERVICE_DIR: availability
+        SERVICE_PORT: 8002
+    image: aiops/availability-service:0.1.0
+    container_name: aiops-availability-service
+    environment:
+      SERVICE_NAMESPACE: app-workload
+      POD_NAME: availability-service-local
+      APP_DB_HOST: app-postgres
+      APP_DB_PORT: "5432"
+      APP_DB_NAME: app_db
+      APP_DB_RO_USER: app_reader
+      APP_DB_RO_PASSWORD: dev_app_reader_change_me
+      DB_POOL_SIZE: "10"
+      DB_MAX_OVERFLOW: "5"
+      DB_POOL_TIMEOUT_S: "2.0"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    depends_on:
+      app-postgres:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+    ports:
+      - "18002:8002"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health/ready', timeout=2)\""]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    mem_limit: 192m
+    cpus: 0.3
+    networks:
+      - aiops_net
+
+  reservation-service:
+    build:
+      context: ../../workload
+      dockerfile: Dockerfile
+      args:
+        SERVICE_DIR: reservation
+        SERVICE_PORT: 8003
+    image: aiops/reservation-service:0.1.0
+    container_name: aiops-reservation-service
+    environment:
+      SERVICE_NAMESPACE: app-workload
+      POD_NAME: reservation-service-local
+      APP_DB_HOST: app-postgres
+      APP_DB_PORT: "5432"
+      APP_DB_NAME: app_db
+      APP_DB_USER: app_writer
+      APP_DB_PASSWORD: dev_app_writer_change_me
+      DB_POOL_SIZE: "${RES_DB_POOL_SIZE:-15}"
+      DB_MAX_OVERFLOW: "${RES_DB_MAX_OVERFLOW:-5}"
+      DB_POOL_TIMEOUT_S: "${RES_DB_POOL_TIMEOUT_S:-2.0}"
+      DB_LOCK_TIMEOUT_MS: "${RES_DB_LOCK_TIMEOUT_MS:-2000}"
+      DB_STATEMENT_TIMEOUT_MS: "${RES_DB_STATEMENT_TIMEOUT_MS:-5000}"
+      TX_WORK_MS: "${RES_TX_WORK_MS:-180}"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    depends_on:
+      app-postgres:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+    ports:
+      - "18003:8003"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health/ready', timeout=2)\""]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    mem_limit: 192m
+    cpus: 0.4
+    networks:
+      - aiops_net
+
+  booking-gateway:
+    build:
+      context: ../../workload
+      dockerfile: Dockerfile
+      args:
+        SERVICE_DIR: gateway
+        SERVICE_PORT: 8001
+    image: aiops/booking-gateway:0.1.0
+    container_name: aiops-booking-gateway
+    environment:
+      SERVICE_NAMESPACE: app-workload
+      POD_NAME: booking-gateway-local
+      AVAILABILITY_SERVICE_URL: http://availability-service:8002
+      RESERVATION_SERVICE_URL: http://reservation-service:8003
+      DOWNSTREAM_TIMEOUT_S: "4.5"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    depends_on:
+      availability-service:
+        condition: service_healthy
+      reservation-service:
+        condition: service_healthy
+    ports:
+      - "18001:8001"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/ready', timeout=2)\""]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    mem_limit: 192m
+    cpus: 0.4
+    networks:
+      - aiops_net
+
+volumes:
+  app_pg_data:
+  ops_pg_data:
+  prom_data:
+  loki_data:
+  tempo_data:
+
+networks:
+  aiops_net:
+    driver: bridge

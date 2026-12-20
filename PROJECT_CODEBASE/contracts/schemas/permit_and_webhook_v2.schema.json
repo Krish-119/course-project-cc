@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiops.local/contracts/schemas/permit_and_webhook_v2.schema.json",
+  "title": "PermitAndWebhookV2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "permit_id",
+    "action_attempt_id",
+    "action_id",
+    "contract_version",
+    "broker_principal",
+    "target_identity",
+    "policy_generation_vector",
+    "old_object_sha256",
+    "new_object_sha256",
+    "semantic_diff_sha256",
+    "dispatch_nonce",
+    "expires_at_utc",
+    "state",
+    "operational_dispatch"
+  ],
+  "properties": {
+    "schema_version": {"const": "permit_and_webhook_v2"},
+    "permit_id": {"type": "string", "minLength": 1},
+    "action_attempt_id": {"type": "string", "minLength": 1},
+    "action_id": {"type": "string", "pattern": "^A6-(NAT|ACT)-[0-9]{3}$"},
+    "contract_version": {"type": "string", "minLength": 1},
+    "broker_principal": {"const": "system:serviceaccount:aiops-platform:aiops-broker-sa"},
+    "approval_id": {"type": ["string", "null"]},
+    "target_identity": {"$ref": "target_identity_v2.schema.json"},
+    "policy_generation_vector": {
+      "type": "object",
+      "required": ["global_gen", "app_gen", "action_gen"],
+      "properties": {
+        "global_gen": {"type": "integer", "minimum": 1},
+        "app_gen": {"type": "integer", "minimum": 1},
+        "action_gen": {"type": "integer", "minimum": 1}
+      }
+    },
+    "old_object_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "new_object_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semantic_diff_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "admission_request_uid": {"type": ["string", "null"]},
+    "dispatch_nonce": {"type": "string", "minLength": 12},
+    "expires_at_utc": {"type": "string", "format": "date-time"},
+    "state": {
+      "type": "string",
+      "enum": [
+        "RESERVED",
+        "AUTHORIZED_FOR_DISPATCH",
+        "CONSUMED",
+        "EXPIRED",
+        "CANCELED",
+        "INVALIDATED",
+        "RECONCILING"
+      ]
+    },
+    "operational_dispatch": {"type": "string", "enum": ["DISABLED", "TEST_ONLY"]}
+  }
+}

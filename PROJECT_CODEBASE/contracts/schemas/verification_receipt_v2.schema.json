@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiops.local/contracts/schemas/verification_receipt_v2.schema.json",
+  "title": "VerificationReceiptV2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "verification_id",
+    "incident_id",
+    "verifier_identity",
+    "verification_status",
+    "recovery_attribution",
+    "fresh_sli_passed",
+    "mechanism_clearance_passed",
+    "desired_state_converged",
+    "business_integrity_passed",
+    "relapse_window_clean",
+    "observation_window_start_utc",
+    "observation_window_end_utc",
+    "evidence_snapshot_id",
+    "hmac_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "verification_receipt_v2"},
+    "verification_id": {"type": "string", "minLength": 1},
+    "incident_id": {"type": "string", "minLength": 1},
+    "action_attempt_id": {"type": ["string", "null"]},
+    "experiment_run_id": {"type": ["string", "null"]},
+    "verifier_identity": {"type": "string", "minLength": 1},
+    "verification_status": {
+      "type": "string",
+      "enum": ["PENDING", "RUNNING", "VERIFIED_RECOVERED", "NOT_RECOVERED", "INCONCLUSIVE", "STALE_EVIDENCE"]
+    },
+    "recovery_attribution": {
+      "type": "string",
+      "enum": [
+        "NATIVE_RECOVERY",
+        "SPONTANEOUS_RECOVERY",
+        "FAULT_EXPIRED_OR_TEST_CLEANUP",
+        "AIOPS_ACTION_ASSOCIATED_RECOVERY",
+        "AIOPS_ACTION_CAUSALLY_SUPPORTED_IN_EXPERIMENT",
+        "MANUAL_RECOVERY",
+        "UNKNOWN_ATTRIBUTION"
+      ]
+    },
+    "fresh_sli_passed": {"type": "boolean"},
+    "mechanism_clearance_passed": {"type": "boolean"},
+    "desired_state_converged": {"type": "boolean"},
+    "business_integrity_passed": {"type": "boolean"},
+    "relapse_window_clean": {"type": "boolean"},
+    "comparable_load_verified": {"type": "boolean"},
+    "observation_window_start_utc": {"type": "string", "format": "date-time"},
+    "observation_window_end_utc": {"type": "string", "format": "date-time"},
+    "evidence_snapshot_id": {"type": "string", "minLength": 1},
+    "reason": {"type": "string"},
+    "hmac_sha256": {"type": "string", "pattern": "^(hmac-sha256=)?[a-f0-9]{64}$"}
+  }
+}

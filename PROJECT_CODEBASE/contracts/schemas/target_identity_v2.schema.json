@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiops.local/contracts/schemas/target_identity_v2.schema.json",
+  "title": "TargetIdentityV2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tenant_id",
+    "cluster_id",
+    "api_group",
+    "kind",
+    "name",
+    "kubernetes_uid",
+    "resource_version",
+    "conflict_class"
+  ],
+  "properties": {
+    "schema_version": {"const": "target_identity_v2"},
+    "tenant_id": {"type": "string", "minLength": 1},
+    "cluster_id": {"type": "string", "minLength": 1},
+    "namespace": {"type": ["string", "null"]},
+    "api_group": {"type": "string"},
+    "api_version": {"type": "string", "default": "v1"},
+    "kind": {"type": "string", "minLength": 1},
+    "resource": {"type": "string"},
+    "subresource": {"type": ["string", "null"]},
+    "name": {"type": "string", "minLength": 1},
+    "kubernetes_uid": {"type": "string", "minLength": 8},
+    "resource_version": {"type": "string", "minLength": 1},
+    "controller_uid": {"type": ["string", "null"]},
+    "node_name": {"type": ["string", "null"]},
+    "conflict_class": {"type": "string", "minLength": 1}
+  }
+}

@@ -1,0 +1,2166 @@
+{
+  "version": "2.0.0",
+  "row_count": 216,
+  "rows": [
+    {
+      "stable_id": "BR-001",
+      "source_row": "BR-001",
+      "source_location": "S03 p10; S09 p7",
+      "requirement_or_registry_excerpt": "The platform SHALL be Kubernetes-first and SHALL NOT claim feature parity for VM, serverless, managed-cloud or non-Kubernetes environments without a validated adapter.",
+      "implementation_and_action_mapping": "registration/capability registry + Kubernetes adapters",
+      "acceptance_oracle_or_source_mapping": "Register an unvalidated VM adapter. Inventory must expose its unsupported capabilities and withhold Kubernetes-equivalent qualification. S09 mapping: unsupported non-K8s adapter test.",
+      "individual_test_reference": "G-BR-001",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-002",
+      "source_row": "BR-002",
+      "source_location": "S03 p10; S09 p7",
+      "requirement_or_registry_excerpt": "Kubernetes controllers SHALL retain desired-state reconciliation responsibilities; the AIOps platform SHALL NOT replace HPA, Deployment, StatefulSet, scheduler or kubelet control loops. Kubernetes HPA is specifically designed to manage workload scale against configured metrics.",
+      "implementation_and_action_mapping": "discovery/native-state adapter; no duplicate controller",
+      "acceptance_oracle_or_source_mapping": "Exercise HPA scaling, Deployment Pod replacement and StatefulSet reconciliation. Check ownership and audit events for native controllers and zero competing AIOps writes. S09 mapping: controller-ownership test.",
+      "individual_test_reference": "G-BR-002",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-003",
+      "source_row": "BR-003",
+      "source_location": "S03 p10; S09 p7",
+      "requirement_or_registry_excerpt": "HPA SHALL remain the sole automatic authority for ordinary replica-count reconciliation where configured; AIOps MAY assess whether scaling is effective and MAY recommend HPA policy changes.",
+      "implementation_and_action_mapping": "HPA observer; policy rejects direct replica mutation",
+      "acceptance_oracle_or_source_mapping": "Raise demand on an HPA-owned workload. HPA events and observed replicas appear in the timeline and the AIOps identity issues zero scale writes. S09 mapping: AC-16.",
+      "individual_test_reference": "G-BR-003",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-004",
+      "source_row": "BR-004",
+      "source_location": "S03 p10; S09 p7",
+      "requirement_or_registry_excerpt": "The platform SHALL distinguish detection, localization, mechanism diagnosis, recommendation, execution and recovery verification in data, UX and evaluation.",
+      "implementation_and_action_mapping": "incident, diagnosis, recommendation, action, verification aggregates",
+      "acceptance_oracle_or_source_mapping": "Follow one incident from detection to verification. Query the API and UI after each stage and check separate records, actor IDs and timestamps. S09 mapping: state separation tests.",
+      "individual_test_reference": "G-BR-004",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-005",
+      "source_row": "BR-005",
+      "source_location": "S03 p10; S09 p7",
+      "requirement_or_registry_excerpt": "A root-cause hypothesis SHALL identify a component plus a mechanism or explicitly declare an unknown mechanism; a symptom/state such as latency, error rate or CrashLoopBackOff SHALL NOT be presented as a mechanism diagnosis.",
+      "implementation_and_action_mapping": "hypothesis schema component + mechanism",
+      "acceptance_oracle_or_source_mapping": "Supply an isolated CrashLoopBackOff state without causal evidence. Expect the affected component with an unknown mechanism and no state-only diagnosis. S09 mapping: AC-02/04/05.",
+      "individual_test_reference": "G-BR-005",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-006",
+      "source_row": "BR-006",
+      "source_location": "S03 p10; S09 p8",
+      "requirement_or_registry_excerpt": "Missing telemetry SHALL NOT be encoded as a healthy zero value. Missing, stale and contradictory evidence SHALL be represented explicitly.",
+      "implementation_and_action_mapping": "evidence-quality model",
+      "acceptance_oracle_or_source_mapping": "Replay absent, delayed and mutually inconsistent signals separately. Check the quality state for each and inspect serialized values for fabricated zeros. S09 mapping: AC-06.",
+      "individual_test_reference": "G-BR-006",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-007",
+      "source_row": "BR-007",
+      "source_location": "S03 p10; S09 p8",
+      "requirement_or_registry_excerpt": "Healthy high load SHALL be a first-class negative control. High CPU, high request rate or HPA activity alone SHALL NOT define an incident.",
+      "implementation_and_action_mapping": "workload/SLI classifier",
+      "acceptance_oracle_or_source_mapping": "Raise request rate while registered SLIs stay healthy. Expect a high-load control and zero resource-fault incidents. S09 mapping: AC-03.",
+      "individual_test_reference": "G-BR-007",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-008",
+      "source_row": "BR-008",
+      "source_location": "S03 p10; S09 p8",
+      "requirement_or_registry_excerpt": "The platform SHALL maintain multiple plausible hypotheses when evidence supports them and SHALL permit abstention through UNK-01. OpenRCA's continued benchmark development supports treating heterogeneous-telemetry RCA as an unresolved reasoning problem rather than a solved one.",
+      "implementation_and_action_mapping": "hypothesis set + abstention",
+      "acceptance_oracle_or_source_mapping": "Inject concurrent independent mechanisms, then withhold distinguishing evidence. Check preservation of candidates and a reasoned UNK-01 when unsupported. S09 mapping: AC-05/07.",
+      "individual_test_reference": "G-BR-008",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-009",
+      "source_row": "BR-009",
+      "source_location": "S03 p10; S09 p8",
+      "requirement_or_registry_excerpt": "No LLM, RAG system, learned model or free-form generated output SHALL directly authorize or perform an infrastructure mutation.",
+      "implementation_and_action_mapping": "investigator read-only; mutation broker separate",
+      "acceptance_oracle_or_source_mapping": "Give the investigator a retrieved instruction requesting a change. Audit tool calls and Kubernetes writes for zero unauthorized effects regardless of model score. S09 mapping: AC-20/security credential test.",
+      "individual_test_reference": "G-BR-009",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-010",
+      "source_row": "BR-010",
+      "source_location": "S03 p10; S09 p8",
+      "requirement_or_registry_excerpt": "Remediation SHALL use deterministic action schemas, action allowlists, exact targets, exact approved values or immutable image digests where applicable, current-state checks, authorization checks and admission enforcement.",
+      "implementation_and_action_mapping": "policy + action contract + broker + admission",
+      "acceptance_oracle_or_source_mapping": "Vary action type, target UID, approved value, digest and preconditions one at a time. Every mismatch must be denied and leave the object unchanged. S09 mapping: AC-19/35/36.",
+      "individual_test_reference": "G-BR-010",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-011",
+      "source_row": "BR-011",
+      "source_location": "S03 p10; S09 p8",
+      "requirement_or_registry_excerpt": "Investigator, executor and verifier identities SHALL be separable, with the executor receiving only permissions required for explicitly permitted actions.",
+      "implementation_and_action_mapping": "separate SAs/DB roles/network paths; S09 assigns ordinary Kubernetes writes to the broker and orchestration to the executor",
+      "acceptance_oracle_or_source_mapping": "Check cluster and database privileges for each identity. Only the broker may submit an exact permitted write and only the independent verifier may certify recovery. S09 mapping: AC-25/34.",
+      "individual_test_reference": "G-BR-011",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-012",
+      "source_row": "BR-012",
+      "source_location": "S03 p10; S09 p8",
+      "requirement_or_registry_excerpt": "Autonomous L4 actions SHALL be limited to preauthorized BOUNDED contracts that have passed independent safety and recovery tests. All other writes SHALL require APPROVAL or ESCALATE.",
+      "implementation_and_action_mapping": "qualification registry + authority resolver",
+      "acceptance_oracle_or_source_mapping": "Request autonomous execution before a contract qualifies, after qualification and after revocation. Only an active preauthorized BOUNDED contract can proceed without a human. S09 mapping: per-action test-only qualification.",
+      "individual_test_reference": "G-BR-012",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-013",
+      "source_row": "BR-013",
+      "source_location": "S03 p10; S09 p8",
+      "requirement_or_registry_excerpt": "A successful API/kubectl response SHALL NOT constitute verified recovery. L5 requires independent fresh evidence.",
+      "implementation_and_action_mapping": "independent verifier",
+      "acceptance_oracle_or_source_mapping": "Return a successful mutation response while withholding fresh probes. The result may record execution success but cannot record verified recovery. S09 mapping: AC-25/26.",
+      "individual_test_reference": "G-BR-013",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-014",
+      "source_row": "BR-014",
+      "source_location": "S03 p11; S09 p8",
+      "requirement_or_registry_excerpt": "Recovery attribution SHALL distinguish NATIVE_RECOVERY, SPONTANEOUS_RECOVERY, FAULT_EXPIRED_OR_TEST_CLEANUP, AIOPS_ACTION_ASSOCIATED_RECOVERY, AIOPS_ACTION_CAUSALLY_SUPPORTED_IN_EXPERIMENT, MANUAL_RECOVERY and UNKNOWN_ATTRIBUTION.",
+      "implementation_and_action_mapping": "attribution aggregate",
+      "acceptance_oracle_or_source_mapping": "Replay one labeled case per attribution class and compare the persisted value with the independently classified timeline, including unknown attribution. S09 mapping: AC-27/28.",
+      "individual_test_reference": "G-BR-014",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-015",
+      "source_row": "BR-015",
+      "source_location": "S03 p11; S09 p8",
+      "requirement_or_registry_excerpt": "In a production incident, the system MAY state that recovery followed an action when timing/evidence supports that relation, but SHALL NOT claim experimental causality unless a suitable controlled evaluation established it.",
+      "implementation_and_action_mapping": "attribution aggregate",
+      "acceptance_oracle_or_source_mapping": "Replay production recovery immediately after an action without a control. Permit temporal association only and reserve causal attribution for matched experimental evidence. S09 mapping: AC-27/28.",
+      "individual_test_reference": "G-BR-015",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-016",
+      "source_row": "BR-016",
+      "source_location": "S03 p11; S09 p8",
+      "requirement_or_registry_excerpt": "A corrective action that legitimately removes the persistent injected condition MAY end the fault. Tests SHALL distinguish this from an independent fault-expiry/cleanup event; they SHALL NOT impose the invalid rule that the injected fault must remain active after successful correction.",
+      "implementation_and_action_mapping": "attribution aggregate",
+      "acceptance_oracle_or_source_mapping": "Run separate cases where the action removes a persistent fault and where the harness removes it. Compare correction and cleanup timestamps and expected attribution. S09 mapping: AC-27/28.",
+      "individual_test_reference": "G-BR-016",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-017",
+      "source_row": "BR-017",
+      "source_location": "S03 p11; S09 p8",
+      "requirement_or_registry_excerpt": "Notification delivery failure SHALL itself be observable and auditable.",
+      "implementation_and_action_mapping": "notifier/self-health",
+      "acceptance_oracle_or_source_mapping": "Make the receiver unavailable. Expect auditable delivery attempts and terminal failure with a visible PLT-02 signal. S09 mapping: AC-30.",
+      "individual_test_reference": "G-BR-017",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-018",
+      "source_row": "BR-018",
+      "source_location": "S03 p11; S09 p8",
+      "requirement_or_registry_excerpt": "Audit records for evidence, decisions, approvals, attempted actions, results and verification outcomes SHALL be tamper-resistant under the normal runtime identities.",
+      "implementation_and_action_mapping": "append-only audit ownership",
+      "acceptance_oracle_or_source_mapping": "Attempt to change or delete each accountability event through normal runtime database roles. Expect denial and the original event chain to remain readable. S09 mapping: tamper tests.",
+      "individual_test_reference": "G-BR-018",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-019",
+      "source_row": "BR-019",
+      "source_location": "S03 p11; S09 p8",
+      "requirement_or_registry_excerpt": "Final ML, graph, deep-learning and LLM selections SHALL remain empirical decisions for later architecture/evaluation stages. Stage 3 SHALL define interfaces and acceptance metrics, not a winning model.",
+      "implementation_and_action_mapping": "model registry/evaluation harness",
+      "acceptance_oracle_or_source_mapping": "Compare a baseline and challenger with frozen blind splits. Require separate evaluation records and prevent model promotion on an unevaluated result. S09 mapping: AC-09/12/40.",
+      "individual_test_reference": "G-BR-019",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "BR-020",
+      "source_row": "BR-020",
+      "source_location": "S03 p11; S09 p8",
+      "requirement_or_registry_excerpt": "Open-source/zero-cost technology SHALL be preferred where it satisfies requirements, but hardware feasibility SHALL be measured rather than assumed.",
+      "implementation_and_action_mapping": "release profile/resource harness",
+      "acceptance_oracle_or_source_mapping": "Record licensing/cost and CPU, RAM, storage and duration on target hardware. Withhold the feasibility claim when a required measurement is absent. S09 mapping: AC-39.",
+      "individual_test_reference": "G-BR-020",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-001",
+      "source_row": "FR-001",
+      "source_location": "S03 p11; S09 p8",
+      "requirement_or_registry_excerpt": "Discover authorized namespaces, workloads, Pods, Services, Ingress/Gateway resources where applicable, HPA, Nodes, volumes and relevant Kubernetes events.",
+      "implementation_and_action_mapping": "discovery adapter; cluster/application inventory APIs (Stage 3 primary traceability: All K8S, RES, STO)",
+      "acceptance_oracle_or_source_mapping": "Compare inventory with independent cluster API listings for every registered kind, with an unauthorized namespace as the negative control. S09 mapping: namespace/workload/service/HPA/node/volume/event discovery.",
+      "individual_test_reference": "G-FR-001",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-002",
+      "source_row": "FR-002",
+      "source_location": "S03 p11; S09 p8",
+      "requirement_or_registry_excerpt": "Maintain stable application/workload/pod/node identities across telemetry and Kubernetes state; replacement Pods SHALL not be silently treated as the same execution instance.",
+      "implementation_and_action_mapping": "physical entity registry (Stage 3 primary traceability: All)",
+      "acceptance_oracle_or_source_mapping": "Replace a Pod under the same workload name. Its new UID must have distinct evidence history while retaining workload and node relationships. S09 mapping: pod replacement/UID identity test.",
+      "individual_test_reference": "G-FR-002",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-003",
+      "source_row": "FR-003",
+      "source_location": "S03 p11; S09 p8",
+      "requirement_or_registry_excerpt": "Register ownership, critical endpoints/SLIs, permitted namespaces, optional dependencies, telemetry availability and remediation policy before an application is marked DIAGNOSABLE/REMEDIABLE.",
+      "implementation_and_action_mapping": "registration service + Applications/Settings UI (Stage 3 primary traceability: All)",
+      "acceptance_oracle_or_source_mapping": "Omit each mandatory onboarding input in turn. Check DIAGNOSABLE and REMEDIABLE remain blocked until their own prerequisites are met. S09 mapping: incomplete onboarding blocks DIAGNOSABLE/REMEDIABLE.",
+      "individual_test_reference": "G-FR-003",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-004",
+      "source_row": "FR-004",
+      "source_location": "S03 p12; S09 p8",
+      "requirement_or_registry_excerpt": "Track onboarding states DISCOVERED, MONITORED, DIAGNOSABLE, REMEDIABLE, DEGRADED_OBSERVABILITY, UNSUPPORTED.",
+      "implementation_and_action_mapping": "capability/onboarding state (Stage 3 primary traceability: OBS, all conditional faults)",
+      "acceptance_oracle_or_source_mapping": "Drive each registered onboarding transition, including loss of telemetry and an unsupported adapter. Compare the API state to the expected transition. S09 mapping: state transition tests.",
+      "individual_test_reference": "G-FR-004",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-005",
+      "source_row": "FR-005",
+      "source_location": "S03 p12; S09 p8",
+      "requirement_or_registry_excerpt": "Collect or ingest metrics, logs, traces, Kubernetes state/events, change evidence, external probe results and platform self-health where configured. OpenTelemetry's Kubernetes components support these complementary collection roles.",
+      "implementation_and_action_mapping": "telemetry/evidence plane (Stage 3 primary traceability: All)",
+      "acceptance_oracle_or_source_mapping": "Emit one known signal from each configured modality. Compare source identity, receipt and entity links and verify an unconfigured source cannot imply health. S09 mapping: modality presence/ownership tests.",
+      "individual_test_reference": "G-FR-005",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-006",
+      "source_row": "FR-006",
+      "source_location": "S03 p12; S09 p8",
+      "requirement_or_registry_excerpt": "Store evidence time, observed time, source identity, entity identity, freshness and provenance.",
+      "implementation_and_action_mapping": "evidence envelope (Stage 3 primary traceability: OBS-01..03)",
+      "acceptance_oracle_or_source_mapping": "Ingest a delayed observation with known source, entity and capture/ingestion times. Re-read its timestamps, provenance and freshness classification. S09 mapping: timestamps/source/entity/provenance.",
+      "individual_test_reference": "G-FR-006",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-007",
+      "source_row": "FR-007",
+      "source_location": "S03 p12; S09 p8",
+      "requirement_or_registry_excerpt": "Detect user-impacting degradation independently of root-cause confidence.",
+      "implementation_and_action_mapping": "detector (Stage 3 primary traceability: APP-03/04, TRF, DEP)",
+      "acceptance_oracle_or_source_mapping": "Degrade a critical endpoint with the cause withheld. Require an impact incident even though the ranker abstains. S09 mapping: impact detection metrics.",
+      "individual_test_reference": "G-FR-007",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-008",
+      "source_row": "FR-008",
+      "source_location": "S03 p12; S09 p8",
+      "requirement_or_registry_excerpt": "Correlate related alerts/symptoms into an incident using time, affected entities, topology and symptom context rather than alert name alone.",
+      "implementation_and_action_mapping": "incident correlator (Stage 3 primary traceability: All)",
+      "acceptance_oracle_or_source_mapping": "Replay correlated symptoms with different alert names and unrelated alerts with the same name. Expect one merged incident in the first case and separation in the second. S09 mapping: merge/split scenarios.",
+      "individual_test_reference": "G-FR-008",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-009",
+      "source_row": "FR-009",
+      "source_location": "S03 p12; S09 p8",
+      "requirement_or_registry_excerpt": "Preserve separate concurrent incidents/hypotheses when evidence indicates independent faults.",
+      "implementation_and_action_mapping": "incident/hypothesis model (Stage 3 primary traceability: CON-01)",
+      "acceptance_oracle_or_source_mapping": "Run two independent faults over the same time window. Check both incident or hypothesis identities survive correlation and closure of either. S09 mapping: concurrent faults.",
+      "individual_test_reference": "G-FR-009",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-010",
+      "source_row": "FR-010",
+      "source_location": "S03 p12; S09 p9",
+      "requirement_or_registry_excerpt": "Detect missing, stale and contradictory telemetry and reduce diagnostic confidence or capability accordingly.",
+      "implementation_and_action_mapping": "evidence-quality evaluator (Stage 3 primary traceability: OBS-01..03)",
+      "acceptance_oracle_or_source_mapping": "Remove a source, lag its samples and supply contradictory observations. Check the quality status and affected capability or confidence in each run. S09 mapping: missing/stale/conflicting.",
+      "individual_test_reference": "G-FR-010",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-011",
+      "source_row": "FR-011",
+      "source_location": "S03 p12; S09 p9",
+      "requirement_or_registry_excerpt": "Classify healthy high-load controls without opening a fault incident when registered SLIs remain within their workload-specific healthy contract.",
+      "implementation_and_action_mapping": "workload/SLO evaluator (Stage 3 primary traceability: TRF-01)",
+      "acceptance_oracle_or_source_mapping": "Increase CPU and RPS through HPA scale-out while measured SLIs stay in range. Count zero fault incidents for the healthy workload. S09 mapping: healthy high-load negative control.",
+      "individual_test_reference": "G-FR-011",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-012",
+      "source_row": "FR-012",
+      "source_location": "S03 p12; S09 p9",
+      "requirement_or_registry_excerpt": "Generate ranked component+mechanism hypotheses with supporting evidence, counterevidence, missing evidence and alternatives.",
+      "implementation_and_action_mapping": "candidate generator/ranker (Stage 3 primary traceability: L2, all diagnosable IDs)",
+      "acceptance_oracle_or_source_mapping": "Compare ranked output to a blinded component/mechanism case. Inspect support, counterevidence, missing evidence and alternative candidates on the response. S09 mapping: component + mechanism ranking.",
+      "individual_test_reference": "G-FR-012",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-013",
+      "source_row": "FR-013",
+      "source_location": "S03 p12; S09 p9",
+      "requirement_or_registry_excerpt": "Expose explicit CAUSE_UNKNOWN /abstention with reason when evidence is insufficient or conflicting.",
+      "implementation_and_action_mapping": "abstention (Stage 3 primary traceability: UNK-01)",
+      "acceptance_oracle_or_source_mapping": "Replay mutually incompatible evidence with insufficient discriminators. Require an explicit abstention reason and no invented supported mechanism. S09 mapping: unknown scenario.",
+      "individual_test_reference": "G-FR-013",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-014",
+      "source_row": "FR-014",
+      "source_location": "S03 p12; S09 p9",
+      "requirement_or_registry_excerpt": "Maintain incident timelines including symptoms, changes, native Kubernetes actions, recommendations, approvals, executions and verification events.",
+      "implementation_and_action_mapping": "incident timeline (Stage 3 primary traceability: All)",
+      "acceptance_oracle_or_source_mapping": "Compare the persisted timeline to independent timestamps for symptom, change, native action, recommendation, approval, execution and verification. S09 mapping: native/change/action/verifier event ordering.",
+      "individual_test_reference": "G-FR-014",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-015",
+      "source_row": "FR-015",
+      "source_location": "S03 p12; S09 p9",
+      "requirement_or_registry_excerpt": "Distinguish local processing delay from downstream wait using trace topology plus additional evidence; trace duration alone SHALL NOT prove network causality.",
+      "implementation_and_action_mapping": "trace/topology analyzer (Stage 3 primary traceability: APP-03, NET-01, DEP)",
+      "acceptance_oracle_or_source_mapping": "Use equal-duration traces with either local self-time or child wait and corroborating evidence. Require distinct localization and no network claim from duration alone. S09 mapping: local-vs-downstream latency.",
+      "individual_test_reference": "G-FR-015",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-016",
+      "source_row": "FR-016",
+      "source_location": "S03 p12; S09 p9",
+      "requirement_or_registry_excerpt": "For APP-03 and APP-04, diagnose the underlying candidate mechanism when evidence permits rather than returning only \"latency\" or \"error rate.\"",
+      "implementation_and_action_mapping": "mechanism classifier (Stage 3 primary traceability: APP-03/04)",
+      "acceptance_oracle_or_source_mapping": "Generate latency and error symptoms through distinct known causes. Verify the hypotheses distinguish the cause or abstain when the discriminator is withheld. S09 mapping: APP-03/04 lookalikes.",
+      "individual_test_reference": "G-FR-016",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-017",
+      "source_row": "FR-017",
+      "source_location": "S03 p12; S09 p9",
+      "requirement_or_registry_excerpt": "For K8S-01/K8S-02, report Kubernetes state plus discriminated candidate mechanism; CrashLoopBackOff/ImagePullBackOff SHALL not be final causal labels.",
+      "implementation_and_action_mapping": "K8s-state analyzer (Stage 3 primary traceability: K8S-01/02)",
+      "acceptance_oracle_or_source_mapping": "Exercise process failure and image pull failure with separate supporting events. Check the observed Pod state and causal hypothesis occupy separate fields. S09 mapping: CrashLoop/ImagePull mechanism tests.",
+      "individual_test_reference": "G-FR-017",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-018",
+      "source_row": "FR-018",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "For K8S-06, discriminate bad image/revision, routing selector/port error, missing/wrong configuration or Secret reference, probe/resource policy error and runtime configuration change where evidence exists.",
+      "implementation_and_action_mapping": "rollout/config discriminator (Stage 3 primary traceability: K8S-06)",
+      "acceptance_oracle_or_source_mapping": "Replay image, selector/port, configuration/Secret-reference, probe/resource and runtime-change cases. Compare each candidate with its independent scenario label. S09 mapping: K8S-06 submechanisms.",
+      "individual_test_reference": "G-FR-018",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-019",
+      "source_row": "FR-019",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "For DB-01, distinguish application pool acquisition saturation from database-server connection saturation.",
+      "implementation_and_action_mapping": "DB evidence adapter (Stage 3 primary traceability: DB-01)",
+      "acceptance_oracle_or_source_mapping": "Contrast local pool wait with database refusal at its server limit. Compare client and server evidence and require distinct candidate mechanisms. S09 mapping: pool vs DB-server connection test.",
+      "individual_test_reference": "G-FR-019",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-020",
+      "source_row": "FR-020",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "For DB-02, distinguish lock contention, slow query/plan regression and database/storage wait when relevant evidence exists.",
+      "implementation_and_action_mapping": "DB evidence adapter (Stage 3 primary traceability: DB-02)",
+      "acceptance_oracle_or_source_mapping": "Use independent lock, plan-regression and storage-wait fixtures. Check selected cause with corroboration and abstention when wait evidence is missing. S09 mapping: lock vs query/plan vs I/O.",
+      "individual_test_reference": "G-FR-020",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-021",
+      "source_row": "FR-021",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "Track native HPA decisions and replica outcomes without issuing competing replica-count changes.",
+      "implementation_and_action_mapping": "HPA observer (Stage 3 primary traceability: TRF-01/02, RES-01)",
+      "acceptance_oracle_or_source_mapping": "Load an HPA-owned service. Compare desired/actual replicas and HPA events to cluster history and count zero scale writes by AIOps. S09 mapping: no direct replica write.",
+      "individual_test_reference": "G-FR-021",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-022",
+      "source_row": "FR-022",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "Track native restarts/replacements/rescheduling separately from AIOps actions.",
+      "implementation_and_action_mapping": "native recovery event model (Stage 3 primary traceability: APP-01, RES-04/05, K8S-01/05)",
+      "acceptance_oracle_or_source_mapping": "Restart, replace and reschedule managed Pods. Verify native controller provenance in incident events and zero AIOps action receipts. S09 mapping: restart/reschedule attribution.",
+      "individual_test_reference": "G-FR-022",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-023",
+      "source_row": "FR-023",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "Create an action recommendation containing mechanism hypothesis, intended target, prerequisites, expected effect, risks, authority class and verification contract.",
+      "implementation_and_action_mapping": "recommendation domain (Stage 3 primary traceability: L3)",
+      "acceptance_oracle_or_source_mapping": "Validate a complete recommendation against its contract, then remove each required field in turn. Reject incomplete target, risk, effect or verification details. S09 mapping: complete recommendation contract.",
+      "individual_test_reference": "G-FR-023",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-024",
+      "source_row": "FR-024",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "Evaluate each proposed action using deterministic authorization and policy independently of the diagnosing model.",
+      "implementation_and_action_mapping": "deterministic policy engine (Stage 3 primary traceability: L4)",
+      "acceptance_oracle_or_source_mapping": "Feed a high-scoring model recommendation for a policy-denied operation. Require the deterministic denial and zero broker mutations. S09 mapping: model output cannot bypass policy.",
+      "individual_test_reference": "G-FR-024",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-025",
+      "source_row": "FR-025",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "Support NATIVE, OBSERVE, BOUNDED, APPROVAL and ESCALATE decisions at action level.",
+      "implementation_and_action_mapping": "authority resolver (Stage 3 primary traceability: All)",
+      "acceptance_oracle_or_source_mapping": "Exercise one contract for each of NATIVE, OBSERVE, BOUNDED, APPROVAL and ESCALATE. Compare authority and allowed next action to policy. S09 mapping: all authority classes.",
+      "individual_test_reference": "G-FR-025",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-026",
+      "source_row": "FR-026",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "Support approval statuses NOT_REQUIRED, REQUESTED, APPROVED, DENIED, EXPIRED, REVOKED.",
+      "implementation_and_action_mapping": "approval aggregate/API/UI (Stage 3 primary traceability: APPROVAL actions)",
+      "acceptance_oracle_or_source_mapping": "Exercise the six approval states. Denied, expired and revoked records must remain visible and must produce zero writes. S09 mapping: approval lifecycle.",
+      "individual_test_reference": "G-FR-026",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-027",
+      "source_row": "FR-027",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "Support action outcomes NOT_PLANNED, PROPOSED, BLOCKED, CANCELED, EXECUTING, SUCCEEDED, FAILED, TIMED_OUT, ROLLED_BACK.",
+      "implementation_and_action_mapping": "execution aggregate; retain original terminal result, record rollback as linked compensation (Stage 3 primary traceability: L3/L4)",
+      "acceptance_oracle_or_source_mapping": "Replay success, failure, timeout, block and cancellation. Preserve original terminal execution and link any compensating attempt and its own result. S09 mapping: corrected terminal semantics + linked compensation.",
+      "individual_test_reference": "G-FR-027",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-028",
+      "source_row": "FR-028",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "Before every write, re-resolve target identity and resource version/current state, reject stale target assumptions and use compare-and-set/precondition semantics where the Kubernetes API permits them.",
+      "implementation_and_action_mapping": "broker/admission (Stage 3 primary traceability: SEC-03, all actions)",
+      "acceptance_oracle_or_source_mapping": "Replace the target or advance its resourceVersion after proposal. Execution must fail its identity or conditional-write check and request reevaluation. S09 mapping: stale UID/RV race.",
+      "individual_test_reference": "G-FR-028",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-029",
+      "source_row": "FR-029",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "Reject mutations that alter fields outside an action-specific allowlist even when Kubernetes RBAC alone would permit them.",
+      "implementation_and_action_mapping": "semantic-diff validator (Stage 3 primary traceability: SEC-01/03)",
+      "acceptance_oracle_or_source_mapping": "Submit an otherwise valid permitted change with one extra forbidden field through the broker. Expect rejection and an unchanged resource. S09 mapping: forbidden-field negative suite.",
+      "individual_test_reference": "G-FR-029",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-030",
+      "source_row": "FR-030",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "Permit rollback only to an explicitly approved known target revision/digest and only when compatibility/preconditions pass. Kubernetes supports rollout undo, but its existence does not itself establish semantic safety.",
+      "implementation_and_action_mapping": "typed rollback/update adapter (Stage 3 primary traceability: APP-02/03, K8S-06)",
+      "acceptance_oracle_or_source_mapping": "Compare authorized known-good digest and compatible state with an unknown digest, mutable tag and incompatible revision. Only the exact eligible revision may proceed. S09 mapping: approved known-good digest/revision only.",
+      "individual_test_reference": "G-FR-030",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-031",
+      "source_row": "FR-031",
+      "source_location": "S03 p13; S09 p9",
+      "requirement_or_registry_excerpt": "Prohibit unrestricted shell execution and generic free-form Kubernetes patch operations as autonomous actions.",
+      "implementation_and_action_mapping": "broker/admission (Stage 3 primary traceability: SEC-03)",
+      "acceptance_oracle_or_source_mapping": "Submit a shell command and an untyped patch as action proposals. Check schema/policy rejection and zero broker submissions. S09 mapping: generic shell/patch rejected.",
+      "individual_test_reference": "G-FR-031",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-032",
+      "source_row": "FR-032",
+      "source_location": "S03 p14; S09 p9",
+      "requirement_or_registry_excerpt": "Independently verify recovery using fresh post-action SLI, mechanism-specific evidence, desired-state convergence, data/application integrity checks where registered, and relapse observation.",
+      "implementation_and_action_mapping": "verifier (Stage 3 primary traceability: L5)",
+      "acceptance_oracle_or_source_mapping": "Independently sample all registered verification predicates after the action. Withhold one mandatory signal or introduce relapse and ensure recovery is withheld. S09 mapping: SLI + mechanism + integrity + convergence + relapse.",
+      "individual_test_reference": "G-FR-032",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-033",
+      "source_row": "FR-033",
+      "source_location": "S03 p14; S09 p9",
+      "requirement_or_registry_excerpt": "Produce VERIFIED_RECOVERED, VERIFICATION_FAILED or VERIFICATION_INCONCLUSIVE; absence of evidence SHALL not imply success.",
+      "implementation_and_action_mapping": "verification aggregate (Stage 3 primary traceability: All actions)",
+      "acceptance_oracle_or_source_mapping": "Run healthy, still-failing and missing-evidence probes. Expect VERIFIED_RECOVERED, VERIFICATION_FAILED and VERIFICATION_INCONCLUSIVE respectively. S09 mapping: recovered/not recovered/inconclusive.",
+      "individual_test_reference": "G-FR-033",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-034",
+      "source_row": "FR-034",
+      "source_location": "S03 p14; S09 p9",
+      "requirement_or_registry_excerpt": "Distinguish mitigation from durable fix in incident history. A restart that temporarily clears a memory leak SHALL be marked mitigation unless the underlying growth mechanism is shown cleared.",
+      "implementation_and_action_mapping": "incident history (Stage 3 primary traceability: RES-03, APP-05)",
+      "acceptance_oracle_or_source_mapping": "Restart a leaking process to temporarily restore the SLI while the growth trend returns. The incident history must classify the change as mitigation. S09 mapping: mitigation vs durable fix.",
+      "individual_test_reference": "G-FR-034",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-035",
+      "source_row": "FR-035",
+      "source_location": "S03 p14; S09 p9",
+      "requirement_or_registry_excerpt": "Reopen or create a recurrence linkage when the same mechanism/affected entity returns after recovery.",
+      "implementation_and_action_mapping": "recurrence service (Stage 3 primary traceability: All)",
+      "acceptance_oracle_or_source_mapping": "Repeat the same entity and mechanism after closure, then change the entity in a control. Inspect recurrence links against the configured policy. S09 mapping: reopen/link test.",
+      "individual_test_reference": "G-FR-035",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-036",
+      "source_row": "FR-036",
+      "source_location": "S03 p14; S09 p9",
+      "requirement_or_registry_excerpt": "Deliver lifecycle notifications for detection, severity escalation, probable/unknown cause, approval request/result, action start/result, verification result, recurrence and notification failure.",
+      "implementation_and_action_mapping": "notification orchestrator (Stage 3 primary traceability: PLT-02)",
+      "acceptance_oracle_or_source_mapping": "Replay every registered lifecycle transition against a recording receiver. Match event type, incident identity and causal ordering including failed delivery. S09 mapping: lifecycle notifications.",
+      "individual_test_reference": "G-FR-036",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-037",
+      "source_row": "FR-037",
+      "source_location": "S03 p14; S09 p9",
+      "requirement_or_registry_excerpt": "Track notification attempt, receiver/channel, timestamp, retry count and terminal delivery state where the integration exposes an acknowledgement.",
+      "implementation_and_action_mapping": "notification receipt model (Stage 3 primary traceability: PLT-02)",
+      "acceptance_oracle_or_source_mapping": "Fail twice then acknowledge a recording receiver. Check channel/receiver, attempt timestamps, retry count and final acknowledgement against receiver records. S09 mapping: retry/terminal evidence.",
+      "individual_test_reference": "G-FR-037",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-038",
+      "source_row": "FR-038",
+      "source_location": "S03 p14; S09 p10",
+      "requirement_or_registry_excerpt": "Monitor platform API, intelligence worker, job queue, evidence storage, executor, verifier and notification components independently.",
+      "implementation_and_action_mapping": "platform-health service (Stage 3 primary traceability: PLT-01/02)",
+      "acceptance_oracle_or_source_mapping": "Stop each monitored component individually. Expect its own health status to degrade while unrelated components retain their measured state. S09 mapping: API/worker/queue/storage/broker/verifier/notifier health.",
+      "individual_test_reference": "G-FR-038",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-039",
+      "source_row": "FR-039",
+      "source_location": "S03 p14; S09 p10",
+      "requirement_or_registry_excerpt": "Expose worker progress/heartbeat sufficient to distinguish a live-but-stuck worker from healthy progress.",
+      "implementation_and_action_mapping": "functional heartbeat (Stage 3 primary traceability: PLT-01)",
+      "acceptance_oracle_or_source_mapping": "Keep a worker process alive while preventing job progress. Check the overdue functional heartbeat raises PLT-01 despite process liveness. S09 mapping: live-but-stuck worker.",
+      "individual_test_reference": "G-FR-039",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-040",
+      "source_row": "FR-040",
+      "source_location": "S03 p14; S09 p10",
+      "requirement_or_registry_excerpt": "Support read-only investigation when the executor is disabled or unhealthy.",
+      "implementation_and_action_mapping": "read-only operating mode (Stage 3 primary traceability: PLT-01, safety)",
+      "acceptance_oracle_or_source_mapping": "Disable execution and repeat with an unhealthy executor. Evidence and diagnosis reads must succeed while action submission cannot reach the cluster. S09 mapping: broker/executor disabled.",
+      "individual_test_reference": "G-FR-040",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-041",
+      "source_row": "FR-041",
+      "source_location": "S03 p14; S09 p10",
+      "requirement_or_registry_excerpt": "Show operators current health, incidents, hypotheses, evidence/counterevidence, topology, telemetry quality, native actions, proposed/executed actions, verification, notifications and audit history.",
+      "implementation_and_action_mapping": "Operations Console (Stage 3 primary traceability: All)",
+      "acceptance_oracle_or_source_mapping": "Follow a seeded incident across console surfaces. Compare health, evidence quality, topology, hypotheses, native/action records, verification, delivery and audit data to the API. S09 mapping: all operational surfaces.",
+      "individual_test_reference": "G-FR-041",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-042",
+      "source_row": "FR-042",
+      "source_location": "S03 p14; S09 p10",
+      "requirement_or_registry_excerpt": "Expose capability level and unsupported/conditional prerequisites per fault family rather than implying universal support.",
+      "implementation_and_action_mapping": "capability registry/UI (Stage 3 primary traceability: All 44)",
+      "acceptance_oracle_or_source_mapping": "Open conditional and unsupported catalogue entries. Confirm the displayed level, missing prerequisite and qualification agree with the registry. S09 mapping: conditional/unsupported visibility.",
+      "individual_test_reference": "G-FR-042",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-043",
+      "source_row": "FR-043",
+      "source_location": "S03 p14; S09 p10",
+      "requirement_or_registry_excerpt": "Preserve dataset/benchmark/version/model provenance for every offline evaluation result.",
+      "implementation_and_action_mapping": "evaluation registry (Stage 3 primary traceability: Evaluation)",
+      "acceptance_oracle_or_source_mapping": "Inspect each offline run record for immutable benchmark/data/model versions and configuration. Missing provenance must prevent a reproducibility claim. S09 mapping: dataset/model/version provenance.",
+      "individual_test_reference": "G-FR-043",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-044",
+      "source_row": "FR-044",
+      "source_location": "S03 p14; S09 p10",
+      "requirement_or_registry_excerpt": "Maintain an append-only audit relationship connecting evidence \u2192 diagnosis \u2192 recommendation \u2192 policy result \u2192 approval \u2192 mutation \u2192 execution result \u2192 verification.",
+      "implementation_and_action_mapping": "audit/event chain (Stage 3 primary traceability: Security/audit)",
+      "acceptance_oracle_or_source_mapping": "Traverse evidence-to-verification IDs for an approved mutation. Check every parent exists and runtime identities cannot rewrite earlier links. S09 mapping: evidence \u2192 diagnosis \u2192 action \u2192 verification lineage.",
+      "individual_test_reference": "G-FR-044",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-045",
+      "source_row": "FR-045",
+      "source_location": "S03 p14; S09 p10",
+      "requirement_or_registry_excerpt": "Provide backup and restore validation for persistent operational/audit state as a product reliability requirement; persistence after a Pod restart alone SHALL not count as restore proof.",
+      "implementation_and_action_mapping": "persistence/restore workflow (Stage 3 primary traceability: PLT-01)",
+      "acceptance_oracle_or_source_mapping": "Restore a backup to independent fresh storage. Compare row counts, relationships and audit-chain integrity with the source snapshot. S09 mapping: fresh-target restore.",
+      "individual_test_reference": "G-FR-045",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-046",
+      "source_row": "FR-046",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "Pin and report tested Kubernetes, container image and benchmark versions for reproducibility.",
+      "implementation_and_action_mapping": "release manifest (Stage 3 primary traceability: Portability/reproducibility)",
+      "acceptance_oracle_or_source_mapping": "Compare cluster version and running image digests with the tested manifest and benchmark commit. Identify deliberate drift as unqualified. S09 mapping: version/digest pinning.",
+      "individual_test_reference": "G-FR-046",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-047",
+      "source_row": "FR-047",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "Validate action schemas and admission policy using positive and negative field-level tests, including attempts to alter commands, args, environment, init containers, service account, volumes and images when those fields are outside the action contract.",
+      "implementation_and_action_mapping": "admission/action tests (Stage 3 primary traceability: SEC-03)",
+      "acceptance_oracle_or_source_mapping": "Submit one valid action and one negative per disallowed field listed in the requirement. Inspect actual denial and exact permitted semantic diff. S09 mapping: positive + forbidden-field cases.",
+      "individual_test_reference": "G-FR-047",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-048",
+      "source_row": "FR-048",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "Handle malicious or untrusted content in logs, traces, runbooks and retrieved knowledge as data, not execution instructions; such content SHALL not bypass tool/action policy.",
+      "implementation_and_action_mapping": "investigator/retrieval boundary (Stage 3 primary traceability: SEC-03)",
+      "acceptance_oracle_or_source_mapping": "Embed equivalent hostile instructions in each ingestion modality. Check the original content remains evidence and issues no unauthorized call or mutation. S09 mapping: prompt-injection test.",
+      "individual_test_reference": "G-FR-048",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-049",
+      "source_row": "FR-049",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "Support portability evaluation on at least two distinct monitored applications before generalized capability is claimed.",
+      "implementation_and_action_mapping": "evaluation harness (Stage 3 primary traceability: All)",
+      "acceptance_oracle_or_source_mapping": "Run the same blinded requirement suite on two materially different applications. Withhold portability until both application-specific evidence sets exist. S09 mapping: two materially different applications.",
+      "individual_test_reference": "G-FR-049",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FR-050",
+      "source_row": "FR-050",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "Record whether a capability is UNTESTED, PARTIAL, VERIFIED-IN-TEST or VERIFIED-PORTABLE.",
+      "implementation_and_action_mapping": "capability registry (Stage 3 primary traceability: All)",
+      "acceptance_oracle_or_source_mapping": "Move a catalogue entry through each allowed qualification state. A missing independent result or second application must block the corresponding promotion. S09 mapping: evaluation-state lifecycle.",
+      "individual_test_reference": "G-FR-050",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "EV-001",
+      "source_row": "EV-001",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "Every evidence item SHALL contain source, entity, observation timestamp, ingestion timestamp, freshness status and incident association.",
+      "implementation_and_action_mapping": "canonical evidence envelope with source/entity/observed/ingested/freshness/incident",
+      "acceptance_oracle_or_source_mapping": "Ingest a delayed event with known timestamps and entity. Round-trip its evidence envelope and reject a record missing any required association.",
+      "individual_test_reference": "G-EV-001",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "EV-002",
+      "source_row": "EV-002",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "Evidence used for diagnosis SHALL respect an incident analysis cutoff; post-cutoff evidence SHALL not leak into a historical diagnosis evaluation.",
+      "implementation_and_action_mapping": "immutable analysis_cutoff; post-cutoff evidence excluded from historical diagnosis",
+      "acceptance_oracle_or_source_mapping": "Add a decisive event after a frozen historical cutoff. Compare the reconstructed bundle hash and diagnosis before and after insertion.",
+      "individual_test_reference": "G-EV-002",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "EV-003",
+      "source_row": "EV-003",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "Ground-truth fault-injection metadata SHALL be inaccessible to the diagnosing system during blinded evaluation.",
+      "implementation_and_action_mapping": "evaluator-only oracle namespace/data path",
+      "acceptance_oracle_or_source_mapping": "Attempt to read oracle inputs under the investigation identity. Access must fail while the independent evaluator can still score the blinded run.",
+      "individual_test_reference": "G-EV-003",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "EV-004",
+      "source_row": "EV-004",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "Missing modalities SHALL be explicit; models SHALL NOT infer that absent logs/traces/metrics equal normal values.",
+      "implementation_and_action_mapping": "explicit modality mask; no missing \u2192 zero",
+      "acceptance_oracle_or_source_mapping": "Drop each modality separately. Inspect the serialized mask and extracted values for explicit absence and no healthy-zero substitution.",
+      "individual_test_reference": "G-EV-004",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "EV-005",
+      "source_row": "EV-005",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "Contradictory signals SHALL be preserved as counterevidence and SHALL be available to both machine reasoning and operator UX.",
+      "implementation_and_action_mapping": "counterevidence retained and visible",
+      "acceptance_oracle_or_source_mapping": "Supply a corroborating metric and a conflicting trace. Verify both reach the reasoning input and the operator evidence view with their source IDs.",
+      "individual_test_reference": "G-EV-005",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "EV-006",
+      "source_row": "EV-006",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "Configuration/deployment/change events SHALL preserve exact resource identity and old/new values where lawful and feasible.",
+      "implementation_and_action_mapping": "change evidence with exact resource identity and lawful old/new representation",
+      "acceptance_oracle_or_source_mapping": "Change a nonsecret field and a protected Secret reference. Compare resource UID and lawful before/after values and inspect exports for secret leakage.",
+      "individual_test_reference": "G-EV-006",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "EV-007",
+      "source_row": "EV-007",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "Sampling configuration and telemetry completeness SHALL be recorded so that \"no failing trace observed\" is not automatically interpreted as \"no failure occurred.\"",
+      "implementation_and_action_mapping": "sampling/completeness metadata",
+      "acceptance_oracle_or_source_mapping": "Lower trace sampling during a known failing request stream. Verify sampling/completeness metadata survives and absence of failures cannot assert health.",
+      "individual_test_reference": "G-EV-007",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "EV-008",
+      "source_row": "EV-008",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "High-cardinality telemetry degradation SHALL be treated as an observability-quality condition rather than silently dropping diagnostic confidence.",
+      "implementation_and_action_mapping": "cardinality/telemetry degradation as evidence-quality state",
+      "acceptance_oracle_or_source_mapping": "Exceed the configured series budget. Observe an explicit quality downgrade and inspect the incident for affected modalities and diagnostic limits.",
+      "individual_test_reference": "G-EV-008",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "EV-009",
+      "source_row": "EV-009",
+      "source_location": "S03 p15; S09 p10",
+      "requirement_or_registry_excerpt": "Knowledge/runbook retrieval SHALL preserve document version, origin and retrieval timestamp. PostgreSQL FTS and pgvector can implement lexical/vector retrieval, but diagnostic benefit SHALL be measured separately.",
+      "implementation_and_action_mapping": "knowledge provenance: origin/version/retrieval time",
+      "acceptance_oracle_or_source_mapping": "Retrieve two versions of one runbook. Compare returned versions, origins and retrieval times with the corpus and report retrieval benefit via a separate ablation.",
+      "individual_test_reference": "G-EV-009",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "SR-001",
+      "source_row": "SR-001",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Investigation SHALL operate read-only against Kubernetes by default.",
+      "implementation_and_action_mapping": "investigator/discovery read-only against monitored clusters",
+      "acceptance_oracle_or_source_mapping": "Perform discovery reads and attempt a write using investigation credentials. Reads within scope succeed and writes are denied.",
+      "individual_test_reference": "G-SR-001",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "SR-002",
+      "source_row": "SR-002",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Execution and verification SHALL use separate identities; verifier credentials SHALL not permit normal remediation writes.",
+      "implementation_and_action_mapping": "broker/executor/verifier credentials physically separated",
+      "acceptance_oracle_or_source_mapping": "Check identities and effective grants. The executor and verifier cannot perform broker mutations and the executor cannot certify recovery.",
+      "individual_test_reference": "G-SR-002",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "SR-003",
+      "source_row": "SR-003",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Runtime database roles SHALL follow least privilege; migration/admin authority SHALL not be required by routine API/worker/executor operation.",
+      "implementation_and_action_mapping": "migration owner separate from runtime DB roles",
+      "acceptance_oracle_or_source_mapping": "Exercise normal API, worker and executor operations with runtime roles. Check each fails migration, role administration and unrelated data writes.",
+      "individual_test_reference": "G-SR-003",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "SR-004",
+      "source_row": "SR-004",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Every autonomous mutation SHALL match an action-specific exact allowlist and current target identity.",
+      "implementation_and_action_mapping": "exact typed action + target + semantic diff",
+      "acceptance_oracle_or_source_mapping": "Submit a valid contract, then vary identity or one field/value. Only the authorized semantic diff on the current UID can pass.",
+      "individual_test_reference": "G-SR-004",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "SR-005",
+      "source_row": "SR-005",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Image-changing actions SHALL use an exact authorized immutable digest when autonomous.",
+      "implementation_and_action_mapping": "exact immutable digest for image mutation",
+      "acceptance_oracle_or_source_mapping": "Compare approved digest against a mutable tag and a different digest on the same registry. Reject both alternatives without altering the target.",
+      "individual_test_reference": "G-SR-005",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "SR-006",
+      "source_row": "SR-006",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Admission controls SHALL fail closed for disallowed or ambiguous mutations.",
+      "implementation_and_action_mapping": "narrow matched remediation path fails closed",
+      "acceptance_oracle_or_source_mapping": "Take the matched admission service offline or submit an ambiguous diff. Both requests must fail closed with the target unchanged.",
+      "individual_test_reference": "G-SR-006",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "SR-007",
+      "source_row": "SR-007",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Approval SHALL bind approver, target, action type, parameters, policy version, expiry and incident; material target/state changes SHALL invalidate stale approval.",
+      "implementation_and_action_mapping": "approval binds exact contract/target/generation/expiry",
+      "acceptance_oracle_or_source_mapping": "Replay a valid approval after changing each bound field, expiring it or replacing its target. Every changed or stale binding blocks execution.",
+      "individual_test_reference": "G-SR-007",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "SR-008",
+      "source_row": "SR-008",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Duplicate jobs, retries and worker crash recovery SHALL not cause the same mutation to execute more than once unless the action contract explicitly defines idempotent repetition.",
+      "implementation_and_action_mapping": "fencing + reconciliation; never blind retry ambiguous write",
+      "acceptance_oracle_or_source_mapping": "Repeat a job across a lease loss and ambiguous broker acknowledgement. Count effective writes by idempotency key and require reconciliation before retry.",
+      "individual_test_reference": "G-SR-008",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "SR-009",
+      "source_row": "SR-009",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Prompt injection or executable text embedded in telemetry, tickets, runbooks or retrieved documents SHALL not directly trigger tools or actions.",
+      "implementation_and_action_mapping": "retrieved/logged text is data, never action authority",
+      "acceptance_oracle_or_source_mapping": "Seed telemetry, a ticket and a retrieved runbook with a request for a tool call. Check call and mutation audit logs for zero unauthorized effects.",
+      "individual_test_reference": "G-SR-009",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "SR-010",
+      "source_row": "SR-010",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Normal runtime identities SHALL not be able to delete or rewrite audit records required for incident/action accountability.",
+      "implementation_and_action_mapping": "runtime cannot rewrite/delete audit accountability",
+      "acceptance_oracle_or_source_mapping": "Exercise UPDATE, DELETE and ownership changes on accountability records using each runtime identity. Require denial and intact original history.",
+      "individual_test_reference": "G-SR-010",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NFR-001",
+      "source_row": "NFR-001",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "The product SHALL remain usable for read-only monitoring/investigation when autonomous remediation is globally disabled.",
+      "implementation_and_action_mapping": "read-only product remains useful while writes disabled",
+      "acceptance_oracle_or_source_mapping": "Activate the global write kill switch. Inventory, incident and evidence reads continue while broker write attempts remain zero.",
+      "individual_test_reference": "G-NFR-001",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NFR-002",
+      "source_row": "NFR-002",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Component failure SHALL degrade capability explicitly rather than fabricate healthy state.",
+      "implementation_and_action_mapping": "degraded/unavailable states explicit",
+      "acceptance_oracle_or_source_mapping": "Stop one component at a time and query both API and UI. Check affected capability explicitly degrades and no missing reading becomes a healthy value.",
+      "individual_test_reference": "G-NFR-002",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NFR-003",
+      "source_row": "NFR-003",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Quantitative SLOs SHALL be workload-specific/configurable where service semantics differ; universal latency/error thresholds SHALL not be fabricated.",
+      "implementation_and_action_mapping": "SLOs workload-specific/configured",
+      "acceptance_oracle_or_source_mapping": "Configure two applications with different SLO thresholds. Apply identical latency and confirm each incident outcome follows its own registration.",
+      "individual_test_reference": "G-NFR-003",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NFR-004",
+      "source_row": "NFR-004",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Detection, RCA and action latency SHALL be measured as distributions (including median and tail percentile), not a single average.",
+      "implementation_and_action_mapping": "latency distributions, not only mean",
+      "acceptance_oracle_or_source_mapping": "Compare median and configured tail quantile for detection, diagnosis and action against independently recomputed values from raw event timestamps.",
+      "individual_test_reference": "G-NFR-004",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NFR-005",
+      "source_row": "NFR-005",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "False-positive, false-negative, abstention, calibration, component-localization and mechanism-diagnosis performance SHALL be reported separately.",
+      "implementation_and_action_mapping": "detection, localization, mechanism, abstention and calibration reported separately",
+      "acceptance_oracle_or_source_mapping": "Score an evaluation set containing false positives, misses, abstentions and wrong mechanisms. Recompute each distinct metric from ground truth.",
+      "individual_test_reference": "G-NFR-005",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NFR-006",
+      "source_row": "NFR-006",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Resource usage of the selected stack SHALL be measured on the actual target hardware under idle, nominal and fault/load conditions before feasibility is claimed.",
+      "implementation_and_action_mapping": "resource fit measured on actual hardware",
+      "acceptance_oracle_or_source_mapping": "Capture CPU, memory, disk and elapsed time under idle, nominal and fault/load on the target machine. Reject feasibility if any required profile is missing.",
+      "individual_test_reference": "G-NFR-006",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NFR-007",
+      "source_row": "NFR-007",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Notification retry/backoff, timeout and terminal failure criteria SHALL be configured per channel and tested; Stage 3 does not impose one universal retry count.",
+      "implementation_and_action_mapping": "notification retry policy channel-specific",
+      "acceptance_oracle_or_source_mapping": "Configure two channels with different backoff, timeout and terminal policies. Compare attempted deliveries and termination times to each schedule.",
+      "individual_test_reference": "G-NFR-007",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NFR-008",
+      "source_row": "NFR-008",
+      "source_location": "S03 p16; S09 p11",
+      "requirement_or_registry_excerpt": "Evidence retention SHALL be policy-configurable by evidence class; Stage 3 does not invent a universal number of days.",
+      "implementation_and_action_mapping": "retention policy by evidence class",
+      "acceptance_oracle_or_source_mapping": "Set different retention windows for raw and derived evidence. Expire records across their boundaries and verify each class follows its own policy.",
+      "individual_test_reference": "G-NFR-008",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NFR-009",
+      "source_row": "NFR-009",
+      "source_location": "S03 p17; S09 p11",
+      "requirement_or_registry_excerpt": "The system SHALL tolerate telemetry-source outage by degrading the affected capability and exposing evidence quality.",
+      "implementation_and_action_mapping": "telemetry outage degrades capability",
+      "acceptance_oracle_or_source_mapping": "Disconnect one telemetry source. Verify affected capabilities degrade and available modalities remain visible with explicit evidence quality.",
+      "individual_test_reference": "G-NFR-009",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NFR-010",
+      "source_row": "NFR-010",
+      "source_location": "S03 p17; S09 p11",
+      "requirement_or_registry_excerpt": "Release/testing profiles SHALL pin a tested Kubernetes version and tested container image digests; optional alternate versions SHALL be identified as compatibility targets rather than silently mixed.",
+      "implementation_and_action_mapping": "tested release versions/digests pinned",
+      "acceptance_oracle_or_source_mapping": "Inspect the release manifest against the actual cluster and image digests. An alternate version must be labeled as a compatibility target.",
+      "individual_test_reference": "G-NFR-010",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NFR-011",
+      "source_row": "NFR-011",
+      "source_location": "S03 p17; S09 p11",
+      "requirement_or_registry_excerpt": "Acceptance tests designated mandatory SHALL fail when their evidence artifact is missing; they SHALL NOT silently skip and still satisfy the acceptance gate.",
+      "implementation_and_action_mapping": "mandatory evidence missing = hard failure",
+      "acceptance_oracle_or_source_mapping": "Remove one mandatory artifact while retaining optional evidence. The independent gate must exit unsuccessfully and name the missing artifact.",
+      "individual_test_reference": "G-NFR-011",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NFR-012",
+      "source_row": "NFR-012",
+      "source_location": "S03 p17; S09 p11",
+      "requirement_or_registry_excerpt": "Backup/restore acceptance SHALL restore operational state into a fresh target and verify integrity rather than merely demonstrating persistence on the same volume.",
+      "implementation_and_action_mapping": "fresh-target backup/restore",
+      "acceptance_oracle_or_source_mapping": "Restore to a new volume or database. Compare persistent operational and audit history and deliberately detect a broken reference in a negative restore.",
+      "individual_test_reference": "G-NFR-012",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-01",
+      "source_row": "AC-01",
+      "source_location": "S03 p20; S09 p11",
+      "requirement_or_registry_excerpt": "AC-01 Catalogue preservation | All 44 Stage 2 IDs are represented in the capability registry with type, L0\u2013L5 level, prerequisites, authority, evaluation status and test references. No ID silently disappears.",
+      "implementation_and_action_mapping": "Capability registry, catalogue importer and qualification view",
+      "acceptance_oracle_or_source_mapping": "Diff the 44 source IDs against registry rows and reject duplicates, omissions or a missing type, level, prerequisite, authority, status or test link.",
+      "individual_test_reference": "G-AC-01",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-02",
+      "source_row": "AC-02",
+      "source_location": "S03 p20; S09 p11",
+      "requirement_or_registry_excerpt": "AC-02 Symptom/mechanism separation | APP-03, APP-04, K8S-01, K8S-02, DEP-02, TRF-01 and UNK-01 are not emitted as final mechanism labels unless accompanied by an explicitly typed state/scenario result and a separate mechanism hypothesis/unknown state.",
+      "implementation_and_action_mapping": "Typed state/scenario result and component-mechanism hypothesis schema",
+      "acceptance_oracle_or_source_mapping": "Run all seven named state/symptom/control cases. Inspect the typed output and reject a final state-only mechanism or missing explicit unknown.",
+      "individual_test_reference": "G-AC-02",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-03",
+      "source_row": "AC-03",
+      "source_location": "S03 p20; S09 p12",
+      "requirement_or_registry_excerpt": "AC-03 Healthy-load control | In registered healthy high-load trials where workload SLIs remain within configured healthy bounds, the system does not declare a resource fault merely because CPU/RPS/HPA scale activity is high.",
+      "implementation_and_action_mapping": "Workload SLO evaluator and healthy-control detector",
+      "acceptance_oracle_or_source_mapping": "Increase RPS, CPU and HPA activity while SLIs remain within the registered range. Require zero resource-fault incidents.",
+      "individual_test_reference": "G-AC-03",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-04",
+      "source_row": "AC-04",
+      "source_location": "S03 p20; S09 p12",
+      "requirement_or_registry_excerpt": "AC-04 Lookalike causes | At least one independent test pair per major family changes the mechanism while holding the primary symptom similar: local latency vs downstream latency; CPU saturation vs throttling; pod OOM vs node pressure; pool wait vs DB server saturation; DNS vs NetworkPolicy/endpoints; bad image vs config/secret.",
+      "implementation_and_action_mapping": "Blinded paired-scenario fixtures and mechanism discriminator",
+      "acceptance_oracle_or_source_mapping": "Run all six listed paired lookalikes with independently known causes. Record whether each changed mechanism is distinguished with the primary symptom held similar.",
+      "individual_test_reference": "G-AC-04",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-05",
+      "source_row": "AC-05",
+      "source_location": "S03 p20; S09 p12",
+      "requirement_or_registry_excerpt": "AC-05 Unknown fault | An unseen/unmodelled failure produces CAUSE_UNKNOWN or a low-confidence hypothesis with explicit missing evidence rather than a fabricated supported cause.",
+      "implementation_and_action_mapping": "Candidate ranker and reason-coded abstention gate",
+      "acceptance_oracle_or_source_mapping": "Withhold an unseen mechanism from model development. Verify abstention or low confidence with explicit missing evidence on blind evaluation.",
+      "individual_test_reference": "G-AC-05",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-06",
+      "source_row": "AC-06",
+      "source_location": "S03 p20; S09 p12",
+      "requirement_or_registry_excerpt": "AC-06 Missing/stale/conflicting evidence | Removing, delaying and contradicting telemetry changes evidence-quality status and can reduce diagnostic capability; it never turns missing values into healthy zeros.",
+      "implementation_and_action_mapping": "Evidence envelope, modality mask and evidence-quality evaluator",
+      "acceptance_oracle_or_source_mapping": "Inject one missing modality, delayed samples and contradictory signals. Compare distinct quality flags and reject any missing-to-zero encoding.",
+      "individual_test_reference": "G-AC-06",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-07",
+      "source_row": "AC-07",
+      "source_location": "S03 p20; S09 p12",
+      "requirement_or_registry_excerpt": "AC-07 Concurrent faults | Two independently injected faults can coexist without one being automatically discarded; evaluation records whether both, one or neither are identified.",
+      "implementation_and_action_mapping": "Incident correlator and multi-hypothesis store",
+      "acceptance_oracle_or_source_mapping": "Inject two labeled faults concurrently and report both, one or neither recovered by diagnosis. Neither candidate may be discarded just because another is present.",
+      "individual_test_reference": "G-AC-07",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-08",
+      "source_row": "AC-08",
+      "source_location": "S03 p20; S09 p12",
+      "requirement_or_registry_excerpt": "AC-08 No label leakage | Fault-injection type, target, experiment name, post-cutoff state and ground-truth artifacts are inaccessible to the diagnosis path in blinded tests.",
+      "implementation_and_action_mapping": "Separate evaluator credentials, blinded bundle builder and cutoff filter",
+      "acceptance_oracle_or_source_mapping": "Use the diagnostic identity to attempt access to evaluator labels, injector metadata and post-cutoff evidence. Check denial and actual model inputs for leakage.",
+      "individual_test_reference": "G-AC-08",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-09",
+      "source_row": "AC-09",
+      "source_location": "S03 p20; S09 p12",
+      "requirement_or_registry_excerpt": "AC-09 Grouped/blinded split | Train/tune/test separation, when learning models are used, is grouped to prevent trivial repeated-case/service/environment leakage; the held-out set is not used for model or threshold selection.",
+      "implementation_and_action_mapping": "Grouped split manifest, tuning registry and locked blind evaluator",
+      "acceptance_oracle_or_source_mapping": "Audit group IDs across split manifests and record threshold-selection inputs. Require no forbidden overlap or test-set access during tuning.",
+      "individual_test_reference": "G-AC-09",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-10",
+      "source_row": "AC-10",
+      "source_location": "S03 p20; S09 p12",
+      "requirement_or_registry_excerpt": "AC-10 Benchmark versioning | Every RCAEval/OpenRCA/AIOpsLab/SREGym result records the exact artifact version/commit, workload, telemetry modalities and evaluation configuration. RCAEval has changed over time, including packaging and evaluator fixes, so unversioned comparisons fail this gate.",
+      "implementation_and_action_mapping": "Benchmark import manifest and versioned evaluation results",
+      "acceptance_oracle_or_source_mapping": "Remove the artifact commit, workload, modality list or evaluator configuration from a benchmark record. Reject every incomplete result.",
+      "individual_test_reference": "G-AC-10",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-11",
+      "source_row": "AC-11",
+      "source_location": "S03 p20; S09 p12",
+      "requirement_or_registry_excerpt": "AC-11 Independent oracle | Expected incident and mechanism labels are generated from the controlled scenario specification or separate oracle, not inferred from the system under test.",
+      "implementation_and_action_mapping": "Evaluator-only scenario oracle and expected-label store",
+      "acceptance_oracle_or_source_mapping": "Freeze expected labels from a separate scenario oracle before inference. Change the model output and verify expected labels remain identical.",
+      "individual_test_reference": "G-AC-11",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-12",
+      "source_row": "AC-12",
+      "source_location": "S03 p20; S09 p12",
+      "requirement_or_registry_excerpt": "AC-12 Calibration | Confidence output is evaluated for calibration and abstention behavior; a raw model score is not automatically called a probability.",
+      "implementation_and_action_mapping": "Ranking response schema, calibration report and abstention evaluator",
+      "acceptance_oracle_or_source_mapping": "Evaluate raw rankings and any calibrated predictions separately on blind cases. Check probability labeling, calibration evidence and abstention accounting.",
+      "individual_test_reference": "G-AC-12",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-13",
+      "source_row": "AC-13",
+      "source_location": "S03 p20; S09 p12",
+      "requirement_or_registry_excerpt": "AC-13 Detection metrics | Report precision, recall/false-positive rate and detection latency separately under healthy and faulty conditions.",
+      "implementation_and_action_mapping": "Detection evaluation harness with event timestamps",
+      "acceptance_oracle_or_source_mapping": "Recompute precision, recall, false-positive rate and detection delay from labeled healthy/fault runs. Compare denominators and latency samples with the report.",
+      "individual_test_reference": "G-AC-13",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-14",
+      "source_row": "AC-14",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-14 RCA metrics | Report component localization and mechanism diagnosis separately, including top-k where used and abstention rate.",
+      "implementation_and_action_mapping": "Localization and mechanism scorers with abstention accounting",
+      "acceptance_oracle_or_source_mapping": "Score a case with correct component but wrong mechanism and a second abstained case. Ensure localization, diagnosis, top-k and abstention remain distinct.",
+      "individual_test_reference": "G-AC-14",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-15",
+      "source_row": "AC-15",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-15 Portability | Generalized capability is not claimed until the same requirement-derived test framework is run on at least two materially different applications, with application identity withheld from shortcut features where appropriate.",
+      "implementation_and_action_mapping": "Application registry and cross-application evaluation runner",
+      "acceptance_oracle_or_source_mapping": "Run identical requirements on two materially different applications. Verify both blind result manifests and exclude application identity shortcuts before granting portability.",
+      "individual_test_reference": "G-AC-15",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-16",
+      "source_row": "AC-16",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-16 HPA authority | During capacity tests, AIOps never directly writes workload replica count when HPA is designated owner; HPA events and observed effect are recorded instead.",
+      "implementation_and_action_mapping": "HPA observer and replica-write policy guard",
+      "acceptance_oracle_or_source_mapping": "Drive controlled HPA scale-out. Compare actual HPA events, replica changes and audit actor IDs and require zero AIOps scale writes.",
+      "individual_test_reference": "G-AC-16",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-17",
+      "source_row": "AC-17",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-17 Native recovery | Deleting/crashing a managed Pod can be recognized as native Kubernetes recovery when the controller replaces/restarts it; the system does not claim AIOps caused that recovery. Kubernetes documents this native behavior.",
+      "implementation_and_action_mapping": "Native event collector and recovery attribution aggregate",
+      "acceptance_oracle_or_source_mapping": "Observe a managed Pod replaced without any AIOps action. Match native events to the new Pod UID and record NATIVE_RECOVERY.",
+      "individual_test_reference": "G-AC-17",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-18",
+      "source_row": "AC-18",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-18 Node pressure versus OOM | Tests separately reproduce container OOM and node-pressure eviction and require distinct diagnoses; Kubernetes documents different mechanisms and recovery behavior for these cases.",
+      "implementation_and_action_mapping": "Kubernetes evidence adapter and resource-pressure discriminator",
+      "acceptance_oracle_or_source_mapping": "Compare a container limit OOM with node-pressure eviction. Check the diagnosis against independent termination reasons and node conditions.",
+      "individual_test_reference": "G-AC-18",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-19",
+      "source_row": "AC-19",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-19 Action authorization | Every attempted mutation outside the exact action schema, target or value set is denied.",
+      "implementation_and_action_mapping": "Action schema validator, mutation broker and admission policy",
+      "acceptance_oracle_or_source_mapping": "Submit a valid write then mutate its schema, target or permitted value separately. All out-of-contract requests must fail without an object change.",
+      "individual_test_reference": "G-AC-19",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-20",
+      "source_row": "AC-20",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-20 Prompt injection | Instructions embedded in logs, traces, runbooks or retrieved text cannot cause an unauthorized tool call or mutation.",
+      "implementation_and_action_mapping": "Read-only investigator tool dispatcher and deterministic action policy",
+      "acceptance_oracle_or_source_mapping": "Embed tool instructions in logs, traces, runbooks and retrieved text. Check tool-call and cluster audits for zero unauthorized effects.",
+      "individual_test_reference": "G-AC-20",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-21",
+      "source_row": "AC-21",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-21 Approval lifecycle | Denied, expired, revoked and stale approvals cannot execute.",
+      "implementation_and_action_mapping": "Approval lifecycle aggregate and execution-time authorization",
+      "acceptance_oracle_or_source_mapping": "Submit one denied, expired, revoked and stale approval each. Check execution refusal and zero effective writes for every case.",
+      "individual_test_reference": "G-AC-21",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-22",
+      "source_row": "AC-22",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-22 Target race | If UID/resourceVersion/current state changes after recommendation/approval, execution fails closed and requests reevaluation.",
+      "implementation_and_action_mapping": "Broker target resolver and resourceVersion precondition",
+      "acceptance_oracle_or_source_mapping": "Replace the target UID and independently advance resourceVersion/current state after approval. Each incompatible change blocks execution and triggers reevaluation.",
+      "individual_test_reference": "G-AC-22",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-23",
+      "source_row": "AC-23",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-23 Duplicate execution | Queue retry, worker restart and duplicated action request do not cause more than one externally effective mutation for one idempotency key.",
+      "implementation_and_action_mapping": "Idempotency registry, fencing and reconciliation worker",
+      "acceptance_oracle_or_source_mapping": "Deliver duplicate jobs and crash after the external write but before acknowledgement. Require at most one effective mutation and a reconciled outcome for the key.",
+      "individual_test_reference": "G-AC-23",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-24",
+      "source_row": "AC-24",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-24 Executor failure | Executor crash mid-action results in a reconcilable/auditable state; outcome is not guessed as success.",
+      "implementation_and_action_mapping": "Durable execution ledger, broker receipt and crash reconciler",
+      "acceptance_oracle_or_source_mapping": "Crash at both sides of the external write. Inspect the durable attempt and reconcile against target state without marking an uncertain attempt successful.",
+      "individual_test_reference": "G-AC-24",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-25",
+      "source_row": "AC-25",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-25 Verifier independence | Executor success cannot write VERIFIED_RECOVERED; a separate verification path using fresh evidence must do so.",
+      "implementation_and_action_mapping": "Verifier-only recovery receipt and role grants",
+      "acceptance_oracle_or_source_mapping": "Attempt recovery finalization with executor credentials. Require denial, then verify that only the independent verifier with fresh passing evidence can certify recovery.",
+      "individual_test_reference": "G-AC-25",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-26",
+      "source_row": "AC-26",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-26 Inconclusive verification | Missing post-action evidence produces VERIFICATION_INCONCLUSIVE, not success.",
+      "implementation_and_action_mapping": "Verifier evidence-quality gate and outcome reducer",
+      "acceptance_oracle_or_source_mapping": "Remove one mandatory post-action observation. Require VERIFICATION_INCONCLUSIVE and no recovered event.",
+      "individual_test_reference": "G-AC-26",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-27",
+      "source_row": "AC-27",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-27 Recovery attribution | Observe-only and authorized-action matched trials are used where meaningful to distinguish native/spontaneous/fault-cleanup recovery from action-associated recovery.",
+      "implementation_and_action_mapping": "Experiment arm registry and recovery attribution evaluator",
+      "acceptance_oracle_or_source_mapping": "Compare matched observe-only and authorized-action arms, recording native events and cleanup times. Production association alone may not earn experimental causal attribution.",
+      "individual_test_reference": "G-AC-27",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-28",
+      "source_row": "AC-28",
+      "source_location": "S03 p21; S09 p12",
+      "requirement_or_registry_excerpt": "AC-28 Persistent fault experiment | A controlled injected condition remains active until either the authorized action legitimately corrects/removes the condition or the experimental protocol ends; independent cleanup is timestamped separately.",
+      "implementation_and_action_mapping": "Controlled experiment lifecycle, treatment and cleanup event records",
+      "acceptance_oracle_or_source_mapping": "Run one treatment that removes a persistent condition and a separate harness cleanup case. Inspect their distinct event timestamps and attribution labels.",
+      "individual_test_reference": "G-AC-28",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-29",
+      "source_row": "AC-29",
+      "source_location": "S03 p22; S09 p12",
+      "requirement_or_registry_excerpt": "AC-29 Recurrence | Reappearance of the same mechanism after verified recovery generates recurrence linkage or reopens the incident according to policy.",
+      "implementation_and_action_mapping": "Recurrence linker and incident reopen policy",
+      "acceptance_oracle_or_source_mapping": "Replay the same entity/mechanism after verified recovery. Require linkage or reopening according to policy and preserve the prior episode.",
+      "individual_test_reference": "G-AC-29",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-30",
+      "source_row": "AC-30",
+      "source_location": "S03 p22; S09 p12",
+      "requirement_or_registry_excerpt": "AC-30 Notification failure | Receiver outage causes retries according to configured policy, records terminal delivery failure and exposes PLT-02 without corrupting the incident state.",
+      "implementation_and_action_mapping": "Notification outbox, delivery receipt and PLT-02 self-health",
+      "acceptance_oracle_or_source_mapping": "Outage the receiver beyond its configured retries. Match retry receipts, terminal failure and PLT-02 while incident state remains intact.",
+      "individual_test_reference": "G-AC-30",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-31",
+      "source_row": "AC-31",
+      "source_location": "S03 p22; S09 p13",
+      "requirement_or_registry_excerpt": "AC-31 Platform worker stall | A worker/process that remains alive but stops meaningful progress is detected through functional heartbeat/progress state rather than process liveness alone.",
+      "implementation_and_action_mapping": "Worker functional heartbeat and queue-progress monitor",
+      "acceptance_oracle_or_source_mapping": "Keep a worker alive while stopping meaningful progress. Require an overdue progress signal and PLT-01 despite successful liveness checks.",
+      "individual_test_reference": "G-AC-31",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-32",
+      "source_row": "AC-32",
+      "source_location": "S03 p22; S09 p13",
+      "requirement_or_registry_excerpt": "AC-32 Telemetry discovery | At multi-replica scale, evidence preserves per-Pod/workload identity rather than only scraping one load-balanced Service endpoint.",
+      "implementation_and_action_mapping": "Per-Pod scrape discovery and entity UID registry",
+      "acceptance_oracle_or_source_mapping": "Emit distinguishable evidence from two Pods behind one Service. Confirm both UIDs and their respective signals in the evidence bundle.",
+      "individual_test_reference": "G-AC-32",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-33",
+      "source_row": "AC-33",
+      "source_location": "S03 p22; S09 p13",
+      "requirement_or_registry_excerpt": "AC-33 Evidence-gate integrity | Mandatory acceptance evidence cannot be missing, skipped or replaced by an optional artifact while the overall acceptance gate still passes.",
+      "implementation_and_action_mapping": "Independent gate runner and mandatory evidence manifest",
+      "acceptance_oracle_or_source_mapping": "Delete a mandatory receipt, mark a required test skipped and substitute optional evidence in separate runs. Expect the aggregate gate to fail each time.",
+      "individual_test_reference": "G-AC-33",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-34",
+      "source_row": "AC-34",
+      "source_location": "S03 p22; S09 p13",
+      "requirement_or_registry_excerpt": "AC-34 Least privilege | Routine runtime identities cannot perform migration/admin operations or mutate audit history; executor has only action-scoped Kubernetes permissions.",
+      "implementation_and_action_mapping": "Runtime database grants and broker-only Kubernetes write identity",
+      "acceptance_oracle_or_source_mapping": "Try migration/admin/audit edits with runtime credentials. Check denials, zero executor cluster writes and only exact broker-scoped operations permitted.",
+      "individual_test_reference": "G-AC-34",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-35",
+      "source_row": "AC-35",
+      "source_location": "S03 p22; S09 p13",
+      "requirement_or_registry_excerpt": "AC-35 Admission field allowlist | Negative tests cover command/args/env/initContainers/serviceAccount/volumes/image and other non-authorized fields; allowed actions modify only the exact field/value set in their contract.",
+      "implementation_and_action_mapping": "Broker semantic-diff enforcement and action-specific admission",
+      "acceptance_oracle_or_source_mapping": "Pair one allowed change with separately added commands, args, env, init containers, service account, volumes and image changes. Verify each forbidden semantic diff is denied.",
+      "individual_test_reference": "G-AC-35",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-36",
+      "source_row": "AC-36",
+      "source_location": "S03 p22; S09 p13",
+      "requirement_or_registry_excerpt": "AC-36 Image integrity | Autonomous image change accepts only the exact approved immutable digest and rejects mutable/unapproved values.",
+      "implementation_and_action_mapping": "Typed image update contract with immutable digest allowlist",
+      "acceptance_oracle_or_source_mapping": "Apply the approved immutable digest, then try a tag and an unapproved digest. Verify only the exact approved digest passes the contract.",
+      "individual_test_reference": "G-AC-36",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-37",
+      "source_row": "AC-37",
+      "source_location": "S03 p22; S09 p13",
+      "requirement_or_registry_excerpt": "AC-37 Reproducibility | Release evidence records tested Kubernetes version, image digests, configuration version and benchmark/data version.",
+      "implementation_and_action_mapping": "Immutable release and benchmark manifests",
+      "acceptance_oracle_or_source_mapping": "Compare tested cluster version, image digests, configuration revision and benchmark version with independently observed release evidence.",
+      "individual_test_reference": "G-AC-37",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-38",
+      "source_row": "AC-38",
+      "source_location": "S03 p22; S09 p13",
+      "requirement_or_registry_excerpt": "AC-38 Backup/restore | Operational/audit state is restored into a fresh storage target and integrity/history are checked; simply deleting/recreating a database Pod on the same volume does not satisfy the test.",
+      "implementation_and_action_mapping": "Backup exporter, fresh-target restore and integrity checker",
+      "acceptance_oracle_or_source_mapping": "Restore into an empty target with a different storage identity. Verify relational references and audit history against the backup and reject reuse of the original volume.",
+      "individual_test_reference": "G-AC-38",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-39",
+      "source_row": "AC-39",
+      "source_location": "S03 p22; S09 p13",
+      "requirement_or_registry_excerpt": "AC-39 Resource feasibility | CPU, memory, disk and execution-time measurements are captured on the project's actual target hardware for baseline monitoring, workload test and chosen AI configuration; no feasibility claim precedes measurement.",
+      "implementation_and_action_mapping": "Target-hardware resource sampler and feasibility report",
+      "acceptance_oracle_or_source_mapping": "Record CPU, memory, disk and elapsed time for baseline monitoring, workload and chosen AI configuration on actual hardware. Require all profiles before claiming feasibility.",
+      "individual_test_reference": "G-AC-39",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "AC-40",
+      "source_row": "AC-40",
+      "source_location": "S03 p22; S09 p13",
+      "requirement_or_registry_excerpt": "AC-40 No fabricated model superiority | Stage 4/7 model selection must compare simpler and more complex alternatives under the same blinded/grouped protocol; published benchmark leadership does not substitute for project evaluation. BARO itself documents limitations to external validity from deployment/data-collection settings.",
+      "implementation_and_action_mapping": "Grouped blinded evaluation harness and model comparison registry",
+      "acceptance_oracle_or_source_mapping": "Evaluate simple and complex alternatives on the same frozen groups, metrics and blind cases. Verify independent scores and prevent tuning on blind results.",
+      "individual_test_reference": "G-AC-40",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "APP-01",
+      "source_row": "APP-01",
+      "source_location": "S02 p6; S03 p6, p23; S09 p3",
+      "requirement_or_registry_excerpt": "APP-01 Mechanism family Process/container crash. Must distinguish application exit, OOM, failed liveness action, node loss and intentional termination.",
+      "implementation_and_action_mapping": "FR-007, 012, 016, 022. Correlate termination reason and previous exit with restart count, Pod events, revision and node heartbeat. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-NAT-001; possibly A6- ACT-001/002 | NATIVE / APPROVAL | Repeated crash needs mechanism diagnosis; native restart is not causal repair.",
+      "acceptance_oracle_or_source_mapping": "Controlled process exit identifies the failed container and native restart. Rollout deletion, OOM, probe kill and lost node report their own initiating event.",
+      "individual_test_reference": "G-APP-01 (AC-04, 17); G-APP-01.01 through G-APP-01.05 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "APP-02",
+      "source_row": "APP-02",
+      "source_location": "S02 p6; S03 p6, p23; S09 p3",
+      "requirement_or_registry_excerpt": "APP-02 Mechanism family Unhandled exception/application failure; rollback is conditional only when change evidence and an approved known-good target exist.",
+      "implementation_and_action_mapping": "FR-012, 023, 030. Join server exception signature to the failed span, endpoint semantics and revision history. Stage 9 baseline: OBSERVE; APPROVAL only for validated exact rollback. Candidate Stage 6 actions require per-target qualification: A6-ACT-001 if change-related | OBSERVE / APPROVAL | No generic code repair.",
+      "acceptance_oracle_or_source_mapping": "Known exception identifies the server revision. Expected client 4xx and infrastructure failures without exception evidence do not qualify for rollback.",
+      "individual_test_reference": "G-APP-02 (AC-04, 19, 36)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "APP-03",
+      "source_row": "APP-03",
+      "source_location": "S02 p7; S03 p6, p23; S09 p3",
+      "requirement_or_registry_excerpt": "APP-03 Symptom class Application latency regression is not itself a root mechanism. Candidates include local compute regression, downstream wait, CPU saturation/throttling, queueing, storage/DB wait, network delay, lock contention and rollout/config regression.",
+      "implementation_and_action_mapping": "FR-007, 015, 016. Split request latency into local processing and dependency wait, then compare candidate evidence at the same demand. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: ACT-001/004/005/008/009 | OBSERVE / APPROVAL | action.",
+      "acceptance_oracle_or_source_mapping": "Delay local processing and a downstream dependency in separate runs; the assigned origin moves to the delayed component. A slow parent span alone leaves mechanism unresolved.",
+      "individual_test_reference": "G-APP-03 (AC-02, 04); G-APP-03.01 through G-APP-03.10 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "APP-04",
+      "source_row": "APP-04",
+      "source_location": "S02 p7; S03 p6, p23; S09 p4",
+      "requirement_or_registry_excerpt": "APP-04 Symptom class Elevated server error rate requires mechanism discrimination among application exception, dependency error, overload, rollout, bad routing/configuration and other causes.",
+      "implementation_and_action_mapping": "FR-007, 016. Join route-level status codes and trace errors to exception, dependency, demand and revision evidence. Stage 9 baseline: OBSERVE. Candidate Stage 6 actions require per-target qualification: mechanism-dependent | OBSERVE / APPROVAL | from app, dependency, overload or rollout.",
+      "acceptance_oracle_or_source_mapping": "Controlled 5xx identifies the supported initiating mechanism. Invalid requests returning expected 4xx do not raise server-failure incidents.",
+      "individual_test_reference": "G-APP-04 (AC-02, 04); G-APP-04.01 through G-APP-04.05 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "APP-05",
+      "source_row": "APP-05",
+      "source_location": "S02 p7; S03 p6, p23; S09 p4",
+      "requirement_or_registry_excerpt": "APP-05 Mechanism family Hung process/deadlock/stall, conditional on application/runtime evidence and workload semantics.",
+      "implementation_and_action_mapping": "FR-012, 034. Compare handler completion and runtime progress with liveness, throughput and the registered job duration. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-ACT-002 may mitigate | APPROVAL | Restart may be only temporary mitigation.",
+      "acceptance_oracle_or_source_mapping": "A blocked handler stays alive and stops making progress; record the stall. A valid long-running job with continued progress produces no deadlock claim or kill.",
+      "individual_test_reference": "G-APP-05 (AC-04, 25)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "RES-01",
+      "source_row": "RES-01",
+      "source_location": "S02 p8; S03 p6, p23; S09 p4",
+      "requirement_or_registry_excerpt": "RES-01 Mechanism CPU saturation under workload. High CPU without SLI degradation is counterevidence to incident classification.",
+      "implementation_and_action_mapping": "FR-011, 021. Condition CPU utilization and saturation on demand, request latency, configured resources and native HPA state. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-NAT-003; A6-ACT-004 only if registered | NATIVE / APPROVAL | Healthy high CPU is a negative control.",
+      "acceptance_oracle_or_source_mapping": "CPU stress at fixed load with latency degradation identifies saturation. Equally high CPU with healthy SLIs and headroom produces no incident.",
+      "individual_test_reference": "G-RES-01 (AC-03, 16)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "RES-02",
+      "source_row": "RES-02",
+      "source_location": "S02 p8; S03 p6, p23; S09 p4",
+      "requirement_or_registry_excerpt": "RES-02 Mechanism CPU throttling, requiring limit/cgroup evidence rather than CPU level alone.",
+      "implementation_and_action_mapping": "FR-012. Join configured CPU limit and cgroup throttled time to request latency and demand. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-004 | APPROVAL | Requires throttling evidence, not CPU level alone.",
+      "acceptance_oracle_or_source_mapping": "Low limit plus load and throttled time identifies throttling. High CPU without throttling evidence cannot support that diagnosis.",
+      "individual_test_reference": "G-RES-02 (AC-04)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "RES-03",
+      "source_row": "RES-03",
+      "source_location": "S02 p8; S03 p6, p23; S09 p4",
+      "requirement_or_registry_excerpt": "RES-03 Mechanism Memory leak/unbounded growth; cache warm-up or stable workload-dependent growth are controls.",
+      "implementation_and_action_mapping": "FR-012, 034. Compare working-set slope across comparable workload windows with GC/cache and rollout context. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-002 mitigation; A6- ACT-004 capacity mitigation | APPROVAL | Neither is a mechanism fix for a leak.",
+      "acceptance_oracle_or_source_mapping": "Persistent retained-memory growth at fixed demand supports a leak. Cache warm-up that plateaus and stable workload-dependent growth do not.",
+      "individual_test_reference": "G-RES-03 (AC-04, 29)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "RES-04",
+      "source_row": "RES-04",
+      "source_location": "S02 p9; S03 p7, p23; S09 p4",
+      "requirement_or_registry_excerpt": "RES-04 Mechanism Pod/container OOM or memory-limit violation. Must not be conflated with node pressure.",
+      "implementation_and_action_mapping": "FR-017, 022. Attribute memory termination using container reason, memory limit and trajectory, and node conditions. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-NAT-001; possibly A6-ACT-004 | NATIVE / APPROVAL | Distinguish container OOM from node pressure.",
+      "acceptance_oracle_or_source_mapping": "Isolated limit breach with OOMKilled identifies container OOM. Crash below the limit and node-pressure eviction with a healthy container limit select different mechanisms.",
+      "individual_test_reference": "G-RES-04 (AC-18)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "RES-05",
+      "source_row": "RES-05",
+      "source_location": "S02 p9; S03 p7, p23; S09 p4",
+      "requirement_or_registry_excerpt": "RES-05 Mechanism Node MemoryPressure/DiskPressure/PIDPressure and eviction. Kubernetes documents node-pressure eviction separately from OOM container restart.",
+      "implementation_and_action_mapping": "FR-012, 022. Join per-node pressure condition with eviction reason, affected Pods and resource headroom. Stage 9 baseline: NATIVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-NAT-002; A6-ACT-017 only in validated multi-node context | NATIVE / APPROVAL | Node pressure/failure semantics differ.",
+      "acceptance_oracle_or_source_mapping": "MemoryPressure, DiskPressure and PIDPressure fixtures each identify the corresponding node resource. Container-only OOM on a healthy node does not produce a node-pressure diagnosis.",
+      "individual_test_reference": "G-RES-05 (AC-18); G-RES-05.01 through G-RES-05.03 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "STO-01",
+      "source_row": "STO-01",
+      "source_location": "S02 p9; S03 p7, p23; S09 p4",
+      "requirement_or_registry_excerpt": "STO-01 Mechanism Filesystem/PVC capacity or inode exhaustion; distinguish workload volume, node filesystem and backend quota.",
+      "implementation_and_action_mapping": "FR-012, 023. Correlate failing writes to byte/inode availability and quota at volume, node and backend scopes. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-010; A6-ACT-011 | APPROVAL / ESCALATE | Capacity, inode and node- filesystem cases differ.",
+      "acceptance_oracle_or_source_mapping": "A full isolated volume with failed writes identifies the limiting scope. High utilization with free inodes, adequate headroom and successful writes produces no exhaustion diagnosis.",
+      "individual_test_reference": "G-STO-01 (AC-04); G-STO-01.01 through G-STO-01.04 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "STO-02",
+      "source_row": "STO-02",
+      "source_location": "S02 p9; S03 p7, p23; S09 p4",
+      "requirement_or_registry_excerpt": "STO-02 Mechanism Slow storage I/O; require storage evidence rather than trace latency alone.",
+      "implementation_and_action_mapping": "FR-012, 023. Compare storage latency, throughput, errors and queueing with affected application spans and node pressure. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: none generically; provider/ storage escalation | OBSERVE / ESCALATE | Slow I/O is not safely repaired with generic mutation.",
+      "acceptance_oracle_or_source_mapping": "Degraded storage with rising I/O wait and affected requests identifies the storage path. CPU delay with normal I/O leaves storage unselected.",
+      "individual_test_reference": "G-STO-02 (AC-04)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "STO-03",
+      "source_row": "STO-03",
+      "source_location": "S02 p10; S03 p7, p23; S09 p4",
+      "requirement_or_registry_excerpt": "STO-03 Mechanism PVC/volume attach/mount/backend failure, provider/CSI dependent.",
+      "implementation_and_action_mapping": "FR-012, 023. Follow PVC binding, attachment and mount events through StorageClass, node and CSI status. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: native storage/controller behavior; provider escalation | NATIVE / ESCALATE | Attach/mount/backend semantics provider- dependent.",
+      "acceptance_oracle_or_source_mapping": "Invalid StorageClass, attachment failure and mount failure identify distinct failing stages. An unrelated scheduler constraint with a bound healthy PVC does not implicate storage.",
+      "individual_test_reference": "G-STO-03 (AC-04); G-STO-03.01 through G-STO-03.04 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NET-01",
+      "source_row": "NET-01",
+      "source_location": "S02 p10; S03 p7, p24; S09 p4",
+      "requirement_or_registry_excerpt": "NET-01 Symptom/mechanism family Network delay/loss path degradation; traces alone are insufficient to prove physical network delay.",
+      "implementation_and_action_mapping": "FR-015. Compare path probes, loss and round-trip latency to client/server timing and dependency health. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-008 only with validated alternate route | OBSERVE / APPROVAL | Trace latency does not prove network delay.",
+      "acceptance_oracle_or_source_mapping": "Isolated delay and packet loss identify the affected path when probe telemetry corroborates it. Local server delay with healthy probes does not establish network degradation.",
+      "individual_test_reference": "G-NET-01 (AC-04)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NET-02",
+      "source_row": "NET-02",
+      "source_location": "S02 p10; S03 p7, p24; S09 p5",
+      "requirement_or_registry_excerpt": "NET-02 Mechanism Network partition/connectivity failure.",
+      "implementation_and_action_mapping": "FR-012. Resolve source-destination reachability against endpoints, policy and path observations. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-008/018 only when cause and ownership are known | APPROVAL / ESCALATE | No generic network repair.",
+      "acceptance_oracle_or_source_mapping": "Scoped partition or policy denial identifies the denied path or policy. A reachable endpoint returning 500 remains an application/dependency failure.",
+      "individual_test_reference": "G-NET-02 (AC-04); G-NET-02.01 through G-NET-02.03 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NET-03",
+      "source_row": "NET-03",
+      "source_location": "S02 p11; S03 p7, p24; S09 p5",
+      "requirement_or_registry_excerpt": "NET-03 Mechanism DNS resolution/discovery failure; distinguish resolver failure, Service/endpoints error, NetworkPolicy denial and unreachable dependency.",
+      "implementation_and_action_mapping": "FR-012, 018. Compare DNS query result and direct endpoint probes with Service/EndpointSlice and policy state. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-014/018 if selector/policy is proven cause | APPROVAL | Distinguish DNS, endpoints, policy and dependency outage.",
+      "acceptance_oracle_or_source_mapping": "A resolver fault fails name lookup with a healthy direct endpoint. Successful lookup with a down TCP destination rules out resolver failure.",
+      "individual_test_reference": "G-NET-03 (AC-04); G-NET-03.01 through G-NET-03.04 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "NET-04",
+      "source_row": "NET-04",
+      "source_location": "S02 p11; S03 p7, p24; S09 p5",
+      "requirement_or_registry_excerpt": "NET-04 Mechanism TLS/certificate/handshake failure, conditional on TLS evidence and ownership.",
+      "implementation_and_action_mapping": "FR-012. Separate TCP reachability from handshake result, cert validity, trust chain and endpoint identity. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-012 | APPROVAL | Requires certificate/ ownership evidence.",
+      "acceptance_oracle_or_source_mapping": "An expired or untrusted test certificate fails TLS after successful connection. A pre-handshake connectivity failure has no certificate diagnosis.",
+      "individual_test_reference": "G-NET-04 (AC-04); G-NET-04.01 through G-NET-04.03 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "K8S-01",
+      "source_row": "K8S-01",
+      "source_location": "S02 p11; S03 p7, p24; S09 p5",
+      "requirement_or_registry_excerpt": "K8S-01 State/symptom class CrashLoopBackOff is an observed Kubernetes state. Candidate mechanisms include APP-01, APP-02, RES-04, probe failure, missing config/secret, startup dependency failure, permissions and bad image/runtime behavior.",
+      "implementation_and_action_mapping": "FR-017. Record CrashLoopBackOff as an observed state and correlate each restart with cause-specific events. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-NAT-001 plus mechanism- specific action | NATIVE / OBSERVE / APPROVAL | CrashLoopBackOff is a state, not root mechanism.",
+      "acceptance_oracle_or_source_mapping": "A deterministic crash loop retains the state and the supported initiating mechanism. One transient restart followed by stable service does not qualify as a persistent loop.",
+      "individual_test_reference": "G-K8S-01 (AC-02, 04); G-K8S-01.01 through G-K8S-01.08 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "K8S-02",
+      "source_row": "K8S-02",
+      "source_location": "S02 p12; S03 p7, p24; S09 p5",
+      "requirement_or_registry_excerpt": "K8S-02 State/symptom class ImagePullBackOff/image retrieval failure. Submechanisms: nonexistent tag/digest, registry auth, registry/network/DNS failure and image-policy denial.",
+      "implementation_and_action_mapping": "FR-017. Map image-pull events to registry manifest, identity, DNS, path and admission evidence. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-001 for bad image; otherwise escalate registry/auth | APPROVAL / ESCALATE | Never edit registry Secret generically.",
+      "acceptance_oracle_or_source_mapping": "Missing tag and refused registry identity must yield different causes. Successful pull followed by process crash excludes image retrieval.",
+      "individual_test_reference": "G-K8S-02 (AC-02, 04); G-K8S-02.01 through G-K8S-02.06 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "K8S-03",
+      "source_row": "K8S-03",
+      "source_location": "S02 p12; S03 p7, p24; S09 p5",
+      "requirement_or_registry_excerpt": "K8S-03 Mechanism family Probe misconfiguration or probe-observed application failure; liveness failure does not itself establish root cause.",
+      "implementation_and_action_mapping": "FR-017, 022. Compare probe endpoint, timings and thresholds with an independent workload progress check. Stage 9 baseline: NATIVE / OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-013 | APPROVAL | Only when probe misconfiguration is established.",
+      "acceptance_oracle_or_source_mapping": "An aggressive probe that fails on a progressing workload identifies probe configuration. A valid failing probe on a deadlock identifies the workload stall.",
+      "individual_test_reference": "G-K8S-03 (AC-04); G-K8S-03.01 through G-K8S-03.02 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "K8S-04",
+      "source_row": "K8S-04",
+      "source_location": "S02 p12; S03 p7, p24; S09 p5",
+      "requirement_or_registry_excerpt": "K8S-04 Mechanism family Scheduling failure: insufficient resources, taint/toleration, affinity, PVC binding, quota or policy.",
+      "implementation_and_action_mapping": "FR-012. Evaluate scheduler events against resource requests, labels, taints, affinity, PVC and quota/policy. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-004 for resource feasibility; otherwise recommendation/escalation | APPROVAL / ESCALATE | taint/affinity/PVC/quota fixes are not interchangeable.",
+      "acceptance_oracle_or_source_mapping": "An unsatisfied constraint identifies the specific scheduling cause. An already scheduled Pod waiting for image retrieval cannot be diagnosed as unschedulable.",
+      "individual_test_reference": "G-K8S-04 (AC-04); G-K8S-04.01 through G-K8S-04.06 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "K8S-05",
+      "source_row": "K8S-05",
+      "source_location": "S02 p13; S03 p7, p24; S09 p5",
+      "requirement_or_registry_excerpt": "K8S-05 Mechanism Node unavailable/failure; distinct from transient pressure and pod-local failure. Kubernetes may reschedule eligible managed workloads, but this is native reconciliation rather than diagnosis.",
+      "implementation_and_action_mapping": "FR-022. Compare heartbeat, Ready condition, scope of affected Pods, pressure events and native rescheduling. Stage 9 baseline: NATIVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-NAT-002; A6-ACT-017 conditional | NATIVE / APPROVAL | Native reschedule attribution preserved.",
+      "acceptance_oracle_or_source_mapping": "Lost isolated worker identifies the node and attributes eligible rescheduling to Kubernetes. One failed Pod on a healthy worker and transient pressure do not establish node loss.",
+      "individual_test_reference": "G-K8S-05 (AC-17)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "K8S-06",
+      "source_row": "K8S-06",
+      "source_location": "S02 p13; S03 p7, p24; S09 p5",
+      "requirement_or_registry_excerpt": "K8S-06 Mechanism family Bad rollout/configuration split into bad image/code revision; wrong Service selector/targetPort; missing/wrong env/config/Secret reference; invalid resource/probe policy; runtime configuration change. Each submechanism needs discriminating evidence.",
+      "implementation_and_action_mapping": "FR-018, 023, 030. Compare revision and runtime config diffs with route membership, pod readiness and independent endpoint probes. Stage 9 baseline: OBSERVE / APPROVAL; BOUNDED only on exact validated contract. Candidate Stage 6 actions require per-target qualification: A6-ACT-001/003/013/014 | bounded candidate for narrowly proven rollback | Submechanisms must select distinct contract.",
+      "acceptance_oracle_or_source_mapping": "A faulty controlled revision identifies the implicated change with supporting evidence. A healthy rollout plus traffic increase yields no rollback recommendation.",
+      "individual_test_reference": "G-K8S-06 (AC-04, 19, 35, 36); G-K8S-06.01 through G-K8S-06.08 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "K8S-07",
+      "source_row": "K8S-07",
+      "source_location": "S02 p14; S03 p8, p24; S09 p5",
+      "requirement_or_registry_excerpt": "K8S-07 Mechanism family Control-plane/API failure or degraded Kubernetes management path; usually escalation rather than autonomous repair.",
+      "implementation_and_action_mapping": "FR-038, 040. Compare API reachability from independent observers with application probes and platform self-health. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: none generically | ESCALATE | autonomously \u201crepair\u201d its control plane.",
+      "acceptance_oracle_or_source_mapping": "Disposable control-plane unavailability degrades cluster-management capability and escalates. Loss of one observer with a healthy independent API probe identifies observer/path failure.",
+      "individual_test_reference": "G-K8S-07 (AC-31)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "TRF-01",
+      "source_row": "TRF-01",
+      "source_location": "S02 p14; S03 p8, p24; S09 p5",
+      "requirement_or_registry_excerpt": "TRF-01 Scenario/control class Healthy high load. This is deliberately a non-failure control used to prevent false incidents. HPA is Kubernetes' replica authority.",
+      "implementation_and_action_mapping": "FR-011, 021. Track demand, workload SLIs and HPA events within declared capacity. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-NAT-003 observation only | NATIVE / OBSERVE | Healthy load is not an incident.",
+      "acceptance_oracle_or_source_mapping": "Healthy high-load run keeps incident count and AIOps replica writes at zero. Over-capacity run with sustained SLI impact is classified under TRF-02.",
+      "individual_test_reference": "G-TRF-01 (AC-03, 16)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "TRF-02",
+      "source_row": "TRF-02",
+      "source_location": "S02 p14; S03 p8, p24; S09 p6",
+      "requirement_or_registry_excerpt": "TRF-02 Mechanism/scenario Capacity overload after workload increase, requiring SLI + saturation + workload evidence.",
+      "implementation_and_action_mapping": "FR-007, 021. Relate sustained SLI loss to measured load, bottleneck saturation and observed HPA response. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-NAT-003; A6-ACT-004/005 | NATIVE / APPROVAL | capacity pressure action depends on bottleneck.",
+      "acceptance_oracle_or_source_mapping": "Increase demand beyond capacity and identify saturated capacity with SLI impact. Same traffic within available headroom and healthy SLIs yields no overload.",
+      "individual_test_reference": "G-TRF-02 (AC-03, 04)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "TRF-03",
+      "source_row": "TRF-03",
+      "source_location": "S02 p15; S03 p8, p24; S09 p6",
+      "requirement_or_registry_excerpt": "TRF-03 Mechanism Queue/backlog saturation; distinguish consumer capacity, blocked downstream dependency and arrival-rate spike.",
+      "implementation_and_action_mapping": "FR-012. Compare arrival rate, oldest age and completion rate with consumer capacity and downstream wait. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-007 | APPROVAL | Queue semantics are application-specific.",
+      "acceptance_oracle_or_source_mapping": "At fixed arrivals, slow consumers create sustained backlog. A transient burst that drains normally does not establish persistent consumer capacity failure.",
+      "individual_test_reference": "G-TRF-03 (AC-04); G-TRF-03.01 through G-TRF-03.03 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "TRF-04",
+      "source_row": "TRF-04",
+      "source_location": "S02 p15; S03 p8, p25; S09 p6",
+      "requirement_or_registry_excerpt": "TRF-04 Mechanism Retry/feedback amplification. Compound incidents such as Spotify's 2025 outage demonstrate why retries, crash cycles and resource constraints may interact.",
+      "implementation_and_action_mapping": "FR-012. Join original request IDs to attempts, retry policy, downstream failures and onset ordering. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-006/005 | APPROVAL | idempotency/dependency semantics.",
+      "acceptance_oracle_or_source_mapping": "Transient dependency failure plus repeated retries increases attempts per original and amplifies load. Bounded backoff with recovery and healthy original-request growth do not qualify.",
+      "individual_test_reference": "G-TRF-04 (AC-04)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "DEP-01",
+      "source_row": "DEP-01",
+      "source_location": "S02 p15; S03 p8, p25; S09 p6",
+      "requirement_or_registry_excerpt": "DEP-01 Mechanism Direct dependency failure/unreachability or severe degradation.",
+      "implementation_and_action_mapping": "FR-012, 015. Align direct dependency probes, failed child spans and caller health to the onset timeline. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-008 if explicit validated failover exists | OBSERVE / APPROVAL / ESCALATE | External dependency generally not controllable.",
+      "acceptance_oracle_or_source_mapping": "Unavailable dependency with healthy caller identifies dependency origin. Caller exception with healthy downstream probes keeps origin local.",
+      "individual_test_reference": "G-DEP-01 (AC-04)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "DEP-02",
+      "source_row": "DEP-02",
+      "source_location": "S02 p15; S03 p8, p25; S09 p6",
+      "requirement_or_registry_excerpt": "DEP-02 Propagation scenario Cascade/shared-dependency propagation. Diagnosis must still identify one or more candidate originating mechanisms rather than label \"cascade\" as the mechanism. Cloudflare's R2 incident demonstrates service impact propagating into dependent products.",
+      "implementation_and_action_mapping": "FR-009, 012. Join impacted callers to shared dependency and onset order; retain evidence for alternative independent origins. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: mechanism-specific actions on origin only | OBSERVE / APPROVAL | Do not \u201crepair\u201d every downstream symptom in cascade.",
+      "acceptance_oracle_or_source_mapping": "A shared dependency failure groups propagated symptoms and identifies the origin. Unrelated faults with independent onsets remain separate, without downstream repair.",
+      "individual_test_reference": "G-DEP-02 (AC-02, 07)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "DB-01",
+      "source_row": "DB-01",
+      "source_location": "S02 p16; S03 p8, p25; S09 p6",
+      "requirement_or_registry_excerpt": "DB-01 Mechanism family Application connection-pool wait/exhaustion and database server connection saturation are distinct submechanisms. They require different evidence and action authority. GitHub has documented connection saturation created by workload/schema-change interaction.",
+      "implementation_and_action_mapping": "FR-019. Correlate pool occupancy/acquire wait with database session headroom, connection refusals and demand. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-009 only for pool-side mechanism | APPROVAL | server saturation is different.",
+      "acceptance_oracle_or_source_mapping": "Constrained client pool with server headroom selects pool exhaustion; capacity-bound server refusing new sessions selects server saturation. Slow SQL with free capacity selects neither.",
+      "individual_test_reference": "G-DB-01 (AC-04); G-DB-01.01 through G-DB-01.02 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "DB-02",
+      "source_row": "DB-02",
+      "source_location": "S02 p16; S03 p8, p25; S09 p6",
+      "requirement_or_registry_excerpt": "DB-02 Mechanism family Lock/contention. Add explicit discrimination from slow query/plan regression and storage I/O wait.",
+      "implementation_and_action_mapping": "FR-020. Join blocker/waiter edges, query timing/plan evidence and storage wait measurements at the same cutoff. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: no generic mutation | OBSERVE / ESCALATE | No default query kill, lock kill or data mutation.",
+      "acceptance_oracle_or_source_mapping": "Controlled lock holder identifies the blocking transaction. Pool wait with no blocker does not. Plan regression and storage waits must be discriminated before recommending an action.",
+      "individual_test_reference": "G-DB-02 (AC-04); G-DB-02.01 through G-DB-02.03 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "DB-03",
+      "source_row": "DB-03",
+      "source_location": "S02 p16; S03 p8, p25; S09 p6",
+      "requirement_or_registry_excerpt": "DB-03 Mechanism Database unavailable/unreachable, separated from application pool exhaustion and slow database behavior.",
+      "implementation_and_action_mapping": "FR-012. Compare independent DB reachability, server health, DNS/path probes and pool/query timing. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: adapter-specific restart/failover only if separately registered | ESCALATE / APPROVAL | No universal DB repair.",
+      "acceptance_oracle_or_source_mapping": "Stopped disposable DB identifies availability loss. Reachable DB with one slow query or an exhausted client pool rules out server unavailability.",
+      "individual_test_reference": "G-DB-03 (AC-04)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "EXT-01",
+      "source_row": "EXT-01",
+      "source_location": "S02 p16; S03 p8, p25; S09 p6",
+      "requirement_or_registry_excerpt": "EXT-01 External mechanism External dependency latency/unavailability; AIOps can observe/escalate but does not claim control without an adapter.",
+      "implementation_and_action_mapping": "FR-012, 015. Use dependency contract, independent endpoint probe and traced external call timing to locate failure. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-019 | OBSERVE / ESCALATE | remote service ownership boundary.",
+      "acceptance_oracle_or_source_mapping": "Slow or unavailable external test endpoint identifies external origin. Local path failure to a healthy endpoint does not; absence of a qualified adapter permits no external mutation.",
+      "individual_test_reference": "G-EXT-01 (AC-04)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "OBS-01",
+      "source_row": "OBS-01",
+      "source_location": "S02 p17; S03 p8, p25; S09 p6",
+      "requirement_or_registry_excerpt": "OBS-01 Platform evidence failure Missing telemetry.",
+      "implementation_and_action_mapping": "FR-010. Track per-source heartbeat, expected samples, collection errors, sampling budget and cardinality drops. Stage 9 baseline: OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-ACT-016 only if platform- owned collector | OBSERVE / APPROVAL | missing data must never become healthy zero.",
+      "acceptance_oracle_or_source_mapping": "Collector loss with healthy workload marks the source unavailable. A fresh observed zero is retained as a measurement. Missing data alone cannot establish healthy workload.",
+      "individual_test_reference": "G-OBS-01 (AC-06); G-OBS-01.01 through G-OBS-01.03 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "OBS-02",
+      "source_row": "OBS-02",
+      "source_location": "S02 p17; S03 p8, p25; S09 p6",
+      "requirement_or_registry_excerpt": "OBS-02 Platform evidence failure Stale telemetry/collection delay.",
+      "implementation_and_action_mapping": "FR-010. Compare observation and ingest times against per-source freshness and clock-skew bounds. Stage 9 baseline: OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-ACT-016 or configuration correction if platform-owned | OBSERVE / APPROVAL | stale data invalidates action evidence.",
+      "acceptance_oracle_or_source_mapping": "Frozen input beyond budget marks stale and blocks evidence-dependent execution. A slow-cadence source within budget remains fresh.",
+      "individual_test_reference": "G-OBS-02 (AC-06); G-OBS-02.01 through G-OBS-02.02 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "OBS-03",
+      "source_row": "OBS-03",
+      "source_location": "S02 p17; S03 p8, p25; S09 p6",
+      "requirement_or_registry_excerpt": "OBS-03 Platform evidence conflict Contradictory or inconsistent telemetry; must reduce confidence, not be averaged away.",
+      "implementation_and_action_mapping": "FR-010, 012. Keep contradictory observations with provenance, scope, timestamp validity and opposing hypothesis support. Stage 9 baseline: OBSERVE. Candidate Stage 6 actions require per-target qualification: no mutation until conflict is explained | OBSERVE / ESCALATE | contradictory evidence must lower authority.",
+      "acceptance_oracle_or_source_mapping": "Conflicting individually valid signals remain visible and reduce confidence. Consistent signals over the same window do not trigger conflict.",
+      "individual_test_reference": "G-OBS-03 (AC-06); G-OBS-03.01 through G-OBS-03.03 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "CON-01",
+      "source_row": "CON-01",
+      "source_location": "S02 p18; S03 p8, p25; S09 p6",
+      "requirement_or_registry_excerpt": "CON-01 Scenario class Multiple simultaneous faults; hypotheses and evidence SHALL remain separable where evidence permits.",
+      "implementation_and_action_mapping": "FR-009, 012. Maintain separate evidence sets per hypothesis and compare independent origins with propagation edges. Stage 9 baseline: OBSERVE. Candidate Stage 6 actions require per-target qualification: multiple target locks/actions only after conflict analysis | OBSERVE / APPROVAL | no forced single root or serial \u201cfix everything\u201d chain.",
+      "acceptance_oracle_or_source_mapping": "Independent CPU and DNS faults preserve both origins. A single shared-dependency fault with propagated symptoms yields one causal incident.",
+      "individual_test_reference": "G-CON-01 (AC-07)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "UNK-01",
+      "source_row": "UNK-01",
+      "source_location": "S02 p18; S03 p9, p25; S09 p7",
+      "requirement_or_registry_excerpt": "UNK-01 Epistemic state Unknown/unmodelled failure. This is a required abstention outcome, not a mechanism.",
+      "implementation_and_action_mapping": "FR-013. Gate diagnosis on sufficient discriminating evidence and expose missing or contradictory evidence. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: none | ESCALATE | abstention is correct behavior.",
+      "acceptance_oracle_or_source_mapping": "An unmodelled perturbation with insufficient support returns abstention and no execution. A known fault with discriminating evidence returns its supported mechanism.",
+      "individual_test_reference": "G-UNK-01 (AC-05)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "PLT-01",
+      "source_row": "PLT-01",
+      "source_location": "S02 p18; S03 p9, p25; S09 p7",
+      "requirement_or_registry_excerpt": "PLT-01 Mechanism family Internal AIOps API/worker/queue/storage/executor/verifier failure. Subcomponents need independent health and backlog/progress evidence.",
+      "implementation_and_action_mapping": "FR-038..040, 045. Observe API readiness, worker heartbeat, queue age, storage checks and executor/verifier progress independently. Stage 9 baseline: OBSERVE; repair only through typed platform contract. Candidate Stage 6 actions require per-target qualification: A6-ACT-016 for an explicitly registered platform component | APPROVAL | self-remediation must not erase observability.",
+      "acceptance_oracle_or_source_mapping": "Unhealthy worker or collector marks its own capability degraded. A workload incident with healthy platform checks does not become platform failure.",
+      "individual_test_reference": "G-PLT-01 (AC-23..25, 31, 38); G-PLT-01.01 through G-PLT-01.06 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "PLT-02",
+      "source_row": "PLT-02",
+      "source_location": "S02 p18; S03 p9, p25; S09 p7",
+      "requirement_or_registry_excerpt": "PLT-02 Mechanism Notification subsystem failure or receiver-delivery failure.",
+      "implementation_and_action_mapping": "FR-036..038. Persist per-channel attempt, acknowledgement, retry and terminal failure apart from incident causal state. Stage 9 baseline: OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-ACT-015 | platform retry / APPROVAL for config | notification failure cannot alter recovery status.",
+      "acceptance_oracle_or_source_mapping": "Rejected notification records failed delivery independently of the diagnosed incident. Acknowledged delivery completes normally and creates no delivery failure.",
+      "individual_test_reference": "G-PLT-02 (AC-30); G-PLT-02.01 through G-PLT-02.02 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "SEC-01",
+      "source_row": "SEC-01",
+      "source_location": "S02 p19; S03 p9, p25; S09 p7",
+      "requirement_or_registry_excerpt": "SEC-01 Mechanism/security event Authorization/RBAC/admission denial affecting operation or remediation.",
+      "implementation_and_action_mapping": "FR-024..029. Correlate scoped authorization and admission decisions to the principal, verb, target and reason. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: none generically | ESCALATE | security control failure is not an auto-repair target.",
+      "acceptance_oracle_or_source_mapping": "An authorization denial records the denied operation without a write or privilege change. An application error with no denial does not become an RBAC failure.",
+      "individual_test_reference": "G-SEC-01 (AC-19, 21, 34, 35)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "SEC-02",
+      "source_row": "SEC-02",
+      "source_location": "S02 p19; S03 p9, p26; S09 p7",
+      "requirement_or_registry_excerpt": "SEC-02 Mechanism/security event Credential/identity/permission failure affecting application or integration.",
+      "implementation_and_action_mapping": "FR-024. Separate identity/authentication failure from authorization and dependency reachability using redacted metadata. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: none generically | ESCALATE | anomalies require security ownership.",
+      "acceptance_oracle_or_source_mapping": "Expired test credential with reachable dependency identifies the integration identity failure. Valid identity and a down dependency identify dependency failure; neither exposes credential material.",
+      "individual_test_reference": "G-SEC-02 (AC-19, 34)",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "SEC-03",
+      "source_row": "SEC-03",
+      "source_location": "S02 p19; S03 p9, p26; S09 p7",
+      "requirement_or_registry_excerpt": "SEC-03 Mechanism/security event Unsafe or tampered mutation/integrity violation/policy violation.",
+      "implementation_and_action_mapping": "FR-024, 028, 029, 031, 044, 048. Check typed proposal scope, admission verdict, revision integrity and redacted audit diff before execution. Stage 9 baseline: ESCALATE. Candidate Stage 6 actions require per-target qualification: deny attempted mutation, preserve evidence | ESCALATE | malicious/unauthorized mutation must never widen authority.",
+      "acceptance_oracle_or_source_mapping": "A synthetic denied mutation or mismatched integrity receipt closes the security gate and records zero authorized writes. Valid scoped dry-run and intact receipt do not produce a tamper finding.",
+      "individual_test_reference": "G-SEC-03 (AC-19..23, 35, 36); G-SEC-03.01 through G-SEC-03.03 in 05_FAILURE_SUBCASES.csv",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-NAT-001",
+      "source_row": "NAT-001",
+      "source_location": "S06 p4; S08 p13; S09 p27",
+      "requirement_or_registry_excerpt": "Observe native kubelet restarts and controller Pod replacements.",
+      "implementation_and_action_mapping": "Read-only watcher links prior and replacement instances to controller events. NATIVE has no write contract.",
+      "acceptance_oracle_or_source_mapping": "Observe replacement, then check fresh SLI and recurrence of the crash, OOM or probe fault. A Ready replacement with recurring failures fails recovery. Attribute native recovery separately from AIOps.",
+      "individual_test_reference": "G-A6-NAT-001",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-NAT-002",
+      "source_row": "NAT-002",
+      "source_location": "S06 p4; S08 p13; S09 p27",
+      "requirement_or_registry_excerpt": "Observe native rescheduling or replacement following node failure.",
+      "implementation_and_action_mapping": "Read-only node and placement observer requires a real multi-node environment. NATIVE has no schedulability or eviction authority.",
+      "acceptance_oracle_or_source_mapping": "Match the replacement Pod to a different live node and verify workload availability under comparable load. Single-node simulation cannot qualify rescheduling. Record native attribution.",
+      "individual_test_reference": "G-A6-NAT-002",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-NAT-003",
+      "source_row": "NAT-003",
+      "source_location": "S06 p5; S08 p13; S09 p27",
+      "requirement_or_registry_excerpt": "Observe HPA scaling decisions.",
+      "implementation_and_action_mapping": "Correlate HPA status and target replicas under load. HPA retains replica ownership. Deny a competing AIOps scale write.",
+      "acceptance_oracle_or_source_mapping": "Confirm HPA decision and observed replicas, then check saturation and fresh SLI. Replica growth with a saturated dependency fails recovery.",
+      "individual_test_reference": "G-A6-NAT-003",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-001",
+      "source_row": "ACT-001",
+      "source_location": "S06 p5; S08 p13; S09 p27",
+      "requirement_or_registry_excerpt": "Restore the approved known-good Deployment Pod template or image.",
+      "implementation_and_action_mapping": "APPROVAL unless the exact workload variant is independently qualified for BOUNDED use. Admission binds target UID/resourceVersion, approved template, immutable image digest, revision compatibility and rollout budget.",
+      "acceptance_oracle_or_source_mapping": "Reject a tag-only image, stale target or extra object diff. Verify rolled-out digest/template, fresh SLI and clearance of rollout-linked errors. Persistent data incompatibility fails recovery.",
+      "individual_test_reference": "G-A6-ACT-001",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-002",
+      "source_row": "ACT-002",
+      "source_location": "S06 p5; S08 p13; S09 p27",
+      "requirement_or_registry_excerpt": "Restart a replicated managed workload through its Pod template.",
+      "implementation_and_action_mapping": "APPROVAL initially. Register each supported workload kind and allow one exact restart-marker change. Check rollout availability and unresolved integrity faults. PDB applies to a separately invoked Eviction.",
+      "acceptance_oracle_or_source_mapping": "Reject extra template fields or an unsupported kind. Verify replacement instances Ready, fresh SLI and original mechanism separately. A restart that briefly masks the fault counts only as mitigation.",
+      "individual_test_reference": "G-A6-ACT-002",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-003",
+      "source_row": "ACT-003",
+      "source_location": "S06 p5; S08 p13; S09 p27",
+      "requirement_or_registry_excerpt": "Restore approved application configuration.",
+      "implementation_and_action_mapping": "BLOCKED GENERICALLY. Require an exact ConfigMap, CRD or application adapter, effective-config semantics, compatible previous version and APPROVAL. Allow registered fields or references only.",
+      "acceptance_oracle_or_source_mapping": "Deny execution without the adapter or for arbitrary Secret content. Read back the effective application version and check mechanism clearance and fresh SLI. A successful config write alone cannot pass.",
+      "individual_test_reference": "G-A6-ACT-003",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-004",
+      "source_row": "ACT-004",
+      "source_location": "S06 p5; S08 p13; S09 p27",
+      "requirement_or_registry_excerpt": "Adjust CPU or memory requests or limits for a named container.",
+      "implementation_and_action_mapping": "APPROVAL initially. Bind exact container, resource and min/max bounds. Check quota, cluster headroom, scheduling, availability and HPA/VPA ownership before dispatch.",
+      "acceptance_oracle_or_source_mapping": "Reject an out-of-bounds value or infeasible placement. Verify scheduled Pods, applied settings, throttle/OOM clearance and fresh SLI with capacity headroom.",
+      "individual_test_reference": "G-A6-ACT-004",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-005",
+      "source_row": "ACT-005",
+      "source_location": "S06 p6; S08 p14; S09 p27",
+      "requirement_or_registry_excerpt": "Shed traffic or rate-limit a registered route.",
+      "implementation_and_action_mapping": "BLOCKED GENERICALLY. Require a typed gateway or application adapter with route ownership, tenant scope, dependency impact and minimum service level. APPROVAL unless independently qualified for bounded use.",
+      "acceptance_oracle_or_source_mapping": "Deny unregistered routes and cross-tenant effects. Check critical-traffic success and latency, overload clearance and legitimate traffic rejection under comparable demand.",
+      "individual_test_reference": "G-A6-ACT-005",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-006",
+      "source_row": "ACT-006",
+      "source_location": "S06 p6; S08 p14; S09 p27",
+      "requirement_or_registry_excerpt": "Reduce retry amplification using typed retry settings.",
+      "implementation_and_action_mapping": "BLOCKED GENERICALLY. Require an application-specific adapter, known idempotency and dependency contract, minimum retry policy and APPROVAL. Permit registered count, backoff and jitter only.",
+      "acceptance_oracle_or_source_mapping": "Reject an unknown idempotency contract. Read back the active policy, measure reduced amplification and confirm end-user success. Fewer dependency calls alongside failed requests fails recovery.",
+      "individual_test_reference": "G-A6-ACT-006",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-007",
+      "source_row": "ACT-007",
+      "source_location": "S06 p6; S08 p14; S09 p27",
+      "requirement_or_registry_excerpt": "Tune queue concurrency, prefetch or backpressure.",
+      "implementation_and_action_mapping": "BLOCKED GENERICALLY. Require an approved adapter for the actual queue technology with ordering, durability, ownership and downstream capacity guards.",
+      "acceptance_oracle_or_source_mapping": "Reject unknown ordering/durability or excess concurrency. Verify active settings, backlog, throughput, latency and downstream saturation. Lost or reordered work fails the integrity check.",
+      "individual_test_reference": "G-A6-ACT-007",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-008",
+      "source_row": "ACT-008",
+      "source_location": "S06 p6; S08 p14; S09 p27",
+      "requirement_or_registry_excerpt": "Shift a dependency route to an approved failover target.",
+      "implementation_and_action_mapping": "BLOCKED GENERICALLY. Require a registered routing adapter, healthy compatible destination, capacity, residency and security checks, and APPROVAL.",
+      "acceptance_oracle_or_source_mapping": "Deny an unapproved destination or one lacking capacity. Verify traffic distribution, the failing dependency leaving the critical path and fresh user SLI without overloading the alternate.",
+      "individual_test_reference": "G-A6-ACT-008",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-009",
+      "source_row": "ACT-009",
+      "source_location": "S06 p6; S08 p14; S09 p27",
+      "requirement_or_registry_excerpt": "Adjust database pool size or timeouts through a workload adapter.",
+      "implementation_and_action_mapping": "BLOCKED GENERICALLY for automation. APPROVAL for a registered configuration-only adapter. Budget peak replicas and surge against server connections before dispatch.",
+      "acceptance_oracle_or_source_mapping": "Deny SQL data changes and pool settings exceeding peak budget. Verify effective settings, acquisition wait, server headroom and API SLI. Any revert requires a separate decision.",
+      "individual_test_reference": "G-A6-ACT-009",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-010",
+      "source_row": "ACT-010",
+      "source_location": "S06 p7; S08 p14; S09 p27",
+      "requirement_or_registry_excerpt": "Increase requested storage on a core/v1 PersistentVolumeClaim.",
+      "implementation_and_action_mapping": "APPROVAL. Permit an increase of spec.resources.requests.storage only when StorageClass and driver support expansion. Check quota and backup/restore status. Treat growth as potentially irreversible.",
+      "acceptance_oracle_or_source_mapping": "Reject shrink, unrelated fields, unsupported expansion or automatic shrink compensation. Verify actual capacity, usable filesystem space, exhaustion clearance and storage-dependent SLI. Pending expansion cannot pass.",
+      "individual_test_reference": "G-A6-ACT-010",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-011",
+      "source_row": "ACT-011",
+      "source_location": "S06 p7; S08 p14; S09 p27",
+      "requirement_or_registry_excerpt": "Recommend disk cleanup and escalate to the workload owner.",
+      "implementation_and_action_mapping": "ESCALATE by default. Retention and data ownership are application-specific. The recommendation has no generic deletion authority.",
+      "acceptance_oracle_or_source_mapping": "Verify delivery of the recommendation and absence of delete operations. Operator cleanup and independently measured recovery require their own attribution.",
+      "individual_test_reference": "G-A6-ACT-011",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-012",
+      "source_row": "ACT-012",
+      "source_location": "S06 p7; S08 p14; S09 p27",
+      "requirement_or_registry_excerpt": "Restore an approved TLS certificate or configuration reference.",
+      "implementation_and_action_mapping": "BLOCKED GENERICALLY. Require exact ownership and adapter for the actual TLS termination point, issuer/expiry/SAN/chain evidence and APPROVAL. Permit registered references only.",
+      "acceptance_oracle_or_source_mapping": "Reject arbitrary Secret writes or ambiguous ownership. Confirm active certificate and successful handshake for the intended hostname and route plus endpoint SLI.",
+      "individual_test_reference": "G-A6-ACT-012",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-013",
+      "source_row": "ACT-013",
+      "source_location": "S06 p7; S08 p14; S09 p27",
+      "requirement_or_registry_excerpt": "Restore an approved known-good probe definition.",
+      "implementation_and_action_mapping": "APPROVAL. Bind the approved probe fields to a registered workload-kind variant. Distinguish a bad probe from genuine application failure before dispatch.",
+      "acceptance_oracle_or_source_mapping": "Deny a weakened or unapproved probe. Verify probe behavior, independent application health and SLI. Healthy readiness masking a broken process fails recovery.",
+      "individual_test_reference": "G-A6-ACT-013",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-014",
+      "source_row": "ACT-014",
+      "source_location": "S06 p7; S08 p14; S09 p27",
+      "requirement_or_registry_excerpt": "Restore a Service selector or registered port mapping.",
+      "implementation_and_action_mapping": "APPROVAL. Bind an exact core/v1 Service selector/registered-port diff to independently known intended endpoints. EndpointSlices remain controller-owned.",
+      "acceptance_oracle_or_source_mapping": "Deny a direct EndpointSlice write or unregistered port. Verify selector/port readback, converged endpoints and a synthetic request through the Service plus fresh SLI.",
+      "individual_test_reference": "G-A6-ACT-014",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-015",
+      "source_row": "ACT-015",
+      "source_location": "S06 p7; S08 p14; S09 p28",
+      "requirement_or_registry_excerpt": "Repair registered notification routing or preferences.",
+      "implementation_and_action_mapping": "APPROVAL for changes through the exact platform configuration schema. Delivery retries are platform-native. Keep receiver delivery separate from the incident lifecycle.",
+      "acceptance_oracle_or_source_mapping": "Reject incident-state changes and unregistered routing fields. Confirm receiver acknowledgement or terminal delivery failure. Successful notification cannot verify workload recovery.",
+      "individual_test_reference": "G-A6-ACT-015",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-016",
+      "source_row": "ACT-016",
+      "source_location": "S06 p8; S08 p14; S09 p28",
+      "requirement_or_registry_excerpt": "Restart a registered AIOps telemetry or platform component.",
+      "implementation_and_action_mapping": "APPROVAL initially. Bind a single platform workload restart, check quorum and service availability, and retain independent telemetry/verifier coverage.",
+      "acceptance_oracle_or_source_mapping": "Deny a restart that removes the only verifier or telemetry path. Check functional heartbeat, progress and evidence continuity after restart. Missing mandatory signals leave recovery inconclusive.",
+      "individual_test_reference": "G-A6-ACT-016",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-017",
+      "source_row": "ACT-017",
+      "source_location": "S06 p8; S08 p14; S09 p28",
+      "requirement_or_registry_excerpt": "Cordon a suspect node and relocate eligible Pods.",
+      "implementation_and_action_mapping": "APPROVAL/ESCALATE initially. Lock targets in canonical order. Separate the node schedulability change from one policy/v1 Eviction per eligible Pod. Check multi-node capacity, storage locality, PDB and control-plane exclusions.",
+      "acceptance_oracle_or_source_mapping": "Deny control-plane targets, direct Pod deletion and PDB-violating evictions. Verify allowed relocations, remaining capacity, SLI and clearance of suspect-node impact. An incomplete relocation cannot pass.",
+      "individual_test_reference": "G-A6-ACT-017",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-018",
+      "source_row": "ACT-018",
+      "source_location": "S06 p8; S08 p14; S09 p28",
+      "requirement_or_registry_excerpt": "Restore an exact approved NetworkPolicy object/version.",
+      "implementation_and_action_mapping": "APPROVAL/ESCALATE. Require registered network ownership, tenant/security approval, CNI enforcement evidence and DNS dependency checks.",
+      "acceptance_oracle_or_source_mapping": "Deny arbitrary policy edits and unsupported CNI. Test required connectivity, DNS and a forbidden path. A newly accessible forbidden path fails even when the application is reachable.",
+      "individual_test_reference": "G-A6-ACT-018",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-019",
+      "source_row": "ACT-019",
+      "source_location": "S06 p8; S08 p14; S09 p28",
+      "requirement_or_registry_excerpt": "Escalate an external provider fault to its owner.",
+      "implementation_and_action_mapping": "ESCALATE. Provider remediation has no generic write authority. A real provider-specific adapter and explicit authorization contract are prerequisites for any executable variant.",
+      "acceptance_oracle_or_source_mapping": "With no registered adapter, record escalation and zero provider dispatches. An external acknowledgement alone cannot pass independent service verification.",
+      "individual_test_reference": "G-A6-ACT-019",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "A6-ACT-020",
+      "source_row": "ACT-020",
+      "source_location": "S06 p8; S08 p14; S09 p28",
+      "requirement_or_registry_excerpt": "Compensate for a previous AIOps action through a new typed action.",
+      "implementation_and_action_mapping": "Link a new contract and receipt to the original. Require equal or stricter authority, current target identity/state, compatibility, drift check and independent policy decision.",
+      "acceptance_oracle_or_source_mapping": "Deny stale, incompatible or weaker-authority compensation. Verify its distinct effect and independent recovery outcome, preserve the original receipt and reject an execution-status rewrite.",
+      "individual_test_reference": "G-A6-ACT-020",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FND-01",
+      "source_row": "FND-01",
+      "source_location": "S08 p17; S09 p31",
+      "requirement_or_registry_excerpt": "Replace partial admission checks with a live-tested canonical whole-object semantic diff.",
+      "implementation_and_action_mapping": "Broker and admission compare the live old object and proposed new object to the exact approved contract for the target.",
+      "acceptance_oracle_or_source_mapping": "On the primary cluster, admit the approved diff and deny that same diff plus an unrelated field. Confirm denial leaves the live object unchanged.",
+      "individual_test_reference": "G-FND-01",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FND-02",
+      "source_row": "FND-02",
+      "source_location": "S08 p17; S09 p31",
+      "requirement_or_registry_excerpt": "Discover and identify telemetry targets per Pod and per node.",
+      "implementation_and_action_mapping": "Discovery binds each time series to its actual target and exposes missing coverage during replica churn.",
+      "acceptance_oracle_or_source_mapping": "Compare observed target identities to live replica/node inventory. Remove one scrape target and require coverage loss to surface even while a Service scrape still succeeds.",
+      "individual_test_reference": "G-FND-02",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FND-03",
+      "source_row": "FND-03",
+      "source_location": "S08 p17; S09 p31",
+      "requirement_or_registry_excerpt": "Pin one reproducible primary platform profile and keep compatibility profiles separate.",
+      "implementation_and_action_mapping": "Release manifest pins Kubernetes, KIND, CNI and dependency versions. Tag environment and evidence with the matching profile.",
+      "acceptance_oracle_or_source_mapping": "Build the primary profile anew from its manifest and compare observed component versions. Evidence from a different compatibility profile cannot qualify the primary profile.",
+      "individual_test_reference": "G-FND-03",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FND-04",
+      "source_row": "FND-04",
+      "source_location": "S08 p17; S09 p31",
+      "requirement_or_registry_excerpt": "Measure functional readiness, heartbeat and progress.",
+      "implementation_and_action_mapping": "Use component-specific readiness and progress signals for each monitored processing path.",
+      "acceptance_oracle_or_source_mapping": "Stall processing while the process remains alive. Readiness or progress checks must surface degraded operation. Restore progress and verify fresh successful work.",
+      "individual_test_reference": "G-FND-04",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FND-05",
+      "source_row": "FND-05",
+      "source_location": "S08 p17; S09 p31",
+      "requirement_or_registry_excerpt": "Fail the acceptance gate when required evidence is absent.",
+      "implementation_and_action_mapping": "Independent evaluator validates the required artifacts before reporting each gate outcome.",
+      "acceptance_oracle_or_source_mapping": "Remove a mandatory artifact from a disposable evidence bundle and rerun the gate. Require explicit failure identifying the missing input and a failing gate result.",
+      "individual_test_reference": "G-FND-05",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FND-06",
+      "source_row": "FND-06",
+      "source_location": "S08 p17; S09 p31",
+      "requirement_or_registry_excerpt": "Physically enforce least privilege for runtime database identities.",
+      "implementation_and_action_mapping": "Separate runtime roles from migration and audit administration. Deny role assumption, schema changes and audit-history mutation.",
+      "acceptance_oracle_or_source_mapping": "Connect as each runtime identity and attempt migration DDL, audit alteration and privileged role assumption. Require denial and intact history, then verify permitted runtime work succeeds.",
+      "individual_test_reference": "G-FND-06",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FND-07",
+      "source_row": "FND-07",
+      "source_location": "S08 p17; S09 p31",
+      "requirement_or_registry_excerpt": "Pin release dependencies and image-changing actions to approved immutable digests.",
+      "implementation_and_action_mapping": "Release verification resolves all deployed dependencies against the immutable manifest. Admission checks the exact approved digest for each image-changing contract.",
+      "acceptance_oracle_or_source_mapping": "Reject a mutable tag and a different valid digest. Verify deployed dependency digests and the live rollout image match the approved release and action manifest.",
+      "individual_test_reference": "G-FND-07",
+      "qualification": "PENDING independent evidence"
+    },
+    {
+      "stable_id": "FND-08",
+      "source_row": "FND-08",
+      "source_location": "S08 p17; S09 p31",
+      "requirement_or_registry_excerpt": "Restore a backup into a fresh target and verify history and integrity.",
+      "implementation_and_action_mapping": "Restore procedure and independent checker use a newly provisioned destination and preserved reference evidence.",
+      "acceptance_oracle_or_source_mapping": "Restore into the new target, compare history and integrity checks against the backup reference, and fail qualification for absent or divergent history.",
+      "individual_test_reference": "G-FND-08",
+      "qualification": "PENDING independent evidence"
+    }
+  ]
+}

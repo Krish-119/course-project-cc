@@ -1,0 +1,36 @@
+# Least-privilege RBAC for Mutation Broker ONLY (Stage 9 S8-02, FND-06, FR-12)
+# recovery-executor (aiops-executor-sa) holds ZERO Kubernetes write permissions.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aiops-broker-role
+  namespace: app-workload
+  labels:
+    app.kubernetes.io/name: mutation-broker
+    app.kubernetes.io/part-of: aiops-platform
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["reservation-service", "availability-service"]
+    verbs: ["get", "patch"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["reservation-pool-config"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: aiops-broker-rolebinding
+  namespace: app-workload
+  labels:
+    app.kubernetes.io/name: mutation-broker
+    app.kubernetes.io/part-of: aiops-platform
+subjects:
+  - kind: ServiceAccount
+    name: aiops-broker-sa
+    namespace: aiops-platform
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: aiops-broker-role

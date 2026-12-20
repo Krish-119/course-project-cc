@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node / Frontend
+node_modules/
+console/dist/
+.vite/
+
+# Local secrets & runtime state
+.env
+.env.local
+*.pem
+*.key
+
+# Ephemeral browser/test/telemetry artifacts
+.playwright-cli/
+*.log
+tmp/
+data/prometheus/
+data/loki/
+data/tempo/
+data/minio/
+data/postgres/
+*.joblib
+!platform/ranking/artifacts/generalized_v2/model.joblib
+*.gguf
+platform/worker/retrieval/models/

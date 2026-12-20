@@ -1,0 +1,287 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reservation-pool-config
+  namespace: app-workload
+data:
+  POOL_PROFILE_ID: "prof-default-15-5"
+  DB_POOL_SIZE: "15"
+  DB_MAX_OVERFLOW: "5"
+  DB_POOL_TIMEOUT_S: "2.0"
+  DB_LOCK_TIMEOUT_MS: "2000"
+  DB_STATEMENT_TIMEOUT_MS: "5000"
+  TX_WORK_MS: "180"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reservation-pool-good
+  namespace: app-workload
+data:
+  POOL_PROFILE_ID: "reservation-pool-good-v1"
+  DB_POOL_SIZE: "10"
+  DB_MAX_OVERFLOW: "5"
+  DB_POOL_TIMEOUT_S: "5.0"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: availability-service
+  namespace: app-workload
+  labels:
+    app: availability-service
+spec:
+  ports:
+    - name: http
+      port: 8002
+      targetPort: 8002
+  selector:
+    app: availability-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: availability-service
+  namespace: app-workload
+  labels:
+    app: availability-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: availability-service
+  template:
+    metadata:
+      labels:
+        app: availability-service
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8002"
+        prometheus.io/path: "/metrics"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: availability-service
+          image: aiops/availability-service:0.1.0
+          ports:
+            - containerPort: 8002
+              name: http
+          env:
+            - name: SERVICE_NAMESPACE
+              value: app-workload
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: APP_DB_HOST
+              value: app-postgres.app-workload.svc.cluster.local
+            - name: APP_DB_RO_USER
+              valueFrom:
+                secretKeyRef:
+                  name: app-db-credentials
+                  key: reader_user
+            - name: APP_DB_RO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-db-credentials
+                  key: reader_password
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector.aiops-observability.svc.cluster.local:4318
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8002
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8002
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reservation-service
+  namespace: app-workload
+  labels:
+    app: reservation-service
+spec:
+  ports:
+    - name: http
+      port: 8003
+      targetPort: 8003
+  selector:
+    app: reservation-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reservation-service
+  namespace: app-workload
+  labels:
+    app: reservation-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reservation-service
+  template:
+    metadata:
+      labels:
+        app: reservation-service
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8003"
+        prometheus.io/path: "/metrics"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: reservation-service
+          image: aiops/reservation-service:0.1.0
+          ports:
+            - containerPort: 8003
+              name: http
+          envFrom:
+            - configMapRef:
+                name: reservation-pool-config
+          env:
+            - name: POOL_PROFILE_CONFIGMAP
+              value: reservation-pool-config
+            - name: POOL_PROFILE_ID
+              value: prof-default-15-5
+            - name: DB_POOL_SIZE
+              value: "15"
+            - name: DB_MAX_OVERFLOW
+              value: "5"
+            - name: DB_POOL_TIMEOUT_S
+              value: "2.0"
+            - name: SERVICE_NAMESPACE
+              value: app-workload
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: APP_DB_HOST
+              value: app-postgres.app-workload.svc.cluster.local
+            - name: APP_DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: app-db-credentials
+                  key: writer_user
+            - name: APP_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-db-credentials
+                  key: writer_password
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector.aiops-observability.svc.cluster.local:4318
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8003
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8003
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-gateway
+  namespace: app-workload
+  labels:
+    app: booking-gateway
+spec:
+  ports:
+    - name: http
+      port: 8001
+      targetPort: 8001
+  selector:
+    app: booking-gateway
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-gateway
+  namespace: app-workload
+  labels:
+    app: booking-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: booking-gateway
+  template:
+    metadata:
+      labels:
+        app: booking-gateway
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8001"
+        prometheus.io/path: "/metrics"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: booking-gateway
+          image: aiops/booking-gateway:0.1.0
+          ports:
+            - containerPort: 8001
+              name: http
+          env:
+            - name: SERVICE_NAMESPACE
+              value: app-workload
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: AVAILABILITY_SERVICE_URL
+              value: http://availability-service.app-workload.svc.cluster.local:8002
+            - name: RESERVATION_SERVICE_URL
+              value: http://reservation-service.app-workload.svc.cluster.local:8003
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector.aiops-observability.svc.cluster.local:4318
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 150m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi

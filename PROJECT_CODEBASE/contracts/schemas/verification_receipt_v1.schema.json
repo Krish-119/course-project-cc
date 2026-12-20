@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiops.local/contracts/schemas/verification_receipt_v1.schema.json",
+  "title": "VerificationReceiptV1",
+  "type": "object",
+  "required": [
+    "receipt_id",
+    "action_id",
+    "verdict",
+    "windows_passed",
+    "probe_attempts",
+    "probe_successes",
+    "probe_p95_ms",
+    "duplicate_seats",
+    "mechanism_cleared",
+    "guard_metrics_json",
+    "verified_at_utc"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "receipt_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "action_id": { "type": "string" },
+    "expected_resource_version": { "type": ["string", "null"], "maxLength": 64 },
+    "expected_k8s_uid": { "type": ["string", "null"], "maxLength": 64 },
+    "action_digest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+    "verdict": {
+      "enum": [
+        "VERIFIED_RECOVERY",
+        "MITIGATED_TRANSIENT",
+        "FAILED",
+        "INCONCLUSIVE"
+      ]
+    },
+    "windows_passed": { "type": "integer", "minimum": 0 },
+    "probe_attempts": { "type": "integer", "minimum": 0 },
+    "probe_successes": { "type": "integer", "minimum": 0 },
+    "probe_p95_ms": { "type": "number", "minimum": 0 },
+    "duplicate_seats": { "type": "integer", "minimum": 0 },
+    "mechanism_cleared": { "type": "boolean" },
+    "guard_metrics_json": { "type": "object" },
+    "verified_at_utc": { "type": "string", "format": "date-time" }
+  }
+}

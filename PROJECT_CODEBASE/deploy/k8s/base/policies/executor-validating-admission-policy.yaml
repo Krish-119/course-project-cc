@@ -1,0 +1,50 @@
+# Kubernetes 1.30+ native CEL ValidatingAdmissionPolicy (FR-12, docs/13 §13.4)
+# Enforces field-level and value-level restrictions on aiops-executor-sa writes.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: aiops-executor-field-guard
+  labels:
+    app.kubernetes.io/name: recovery-executor
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["UPDATE"]
+        resources: ["deployments"]
+  matchConditions:
+    - name: broker-or-executor-principal
+      expression: "request.userInfo.username in ['system:serviceaccount:aiops-platform:aiops-broker-sa', 'system:serviceaccount:aiops-platform:aiops-executor-sa']"
+  validations:
+    - expression: "request.namespace == 'app-workload' && object.metadata.name in ['reservation-service', 'availability-service']"
+      message: "Executor may only update allowlisted Deployments (reservation-service, availability-service) in app-workload."
+    - expression: "object.spec.replicas == oldObject.spec.replicas"
+      message: "Executor MUST NOT modify replica counts (HPA owns scaling)."
+    - expression: "object.spec.template.spec.containers.size() == oldObject.spec.template.spec.containers.size() && object.spec.template.spec.containers.all(c, oldObject.spec.template.spec.containers.exists(oc, oc.name == c.name && ((!has(c.securityContext) && !has(oc.securityContext)) || (has(c.securityContext) && has(oc.securityContext) && c.securityContext == oc.securityContext))))"
+      message: "Executor/Broker MUST NOT alter container count or any container securityContext."
+    - expression: "(!has(object.spec.template.spec.securityContext) && !has(oldObject.spec.template.spec.securityContext)) || (has(object.spec.template.spec.securityContext) && has(oldObject.spec.template.spec.securityContext) && object.spec.template.spec.securityContext == oldObject.spec.template.spec.securityContext)"
+      message: "Executor/Broker MUST NOT alter pod-level securityContext."
+    - expression: "object.spec.template.spec.containers.all(c, (c.image.startsWith('localhost:5000/aiops/') || c.image.startsWith('aiops-local/') || c.image.startsWith('aiops/')) && (oldObject.spec.template.spec.containers.exists(oc, oc.name == c.name && oc.image == c.image) || c.image.contains('@sha256:')))"
+      message: "All container images must use a trusted registry prefix and, when changed, an immutable @sha256 digest (FND-07)."
+    - expression: "(!has(object.spec.template.spec.serviceAccountName) && !has(oldObject.spec.template.spec.serviceAccountName)) || (has(object.spec.template.spec.serviceAccountName) && has(oldObject.spec.template.spec.serviceAccountName) && object.spec.template.spec.serviceAccountName == oldObject.spec.template.spec.serviceAccountName)"
+      message: "Executor MUST NOT escalate pod ServiceAccount."
+    - expression: "(!has(object.spec.template.spec.volumes) && !has(oldObject.spec.template.spec.volumes)) || (has(object.spec.template.spec.volumes) && has(oldObject.spec.template.spec.volumes) && object.spec.template.spec.volumes == oldObject.spec.template.spec.volumes)"
+      message: "Executor MUST NOT add or modify Deployment volumes (blocks hostPath mounts)."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: aiops-executor-field-guard-binding
+  labels:
+    app.kubernetes.io/name: recovery-executor
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  policyName: aiops-executor-field-guard
+  validationActions:
+    - Deny
+  # Intentionally matches across all namespaces (matchConditions scopes to aiops-executor-sa)
+  # so cross-namespace Deployment write attempts are actively denied by CEL as well as RBAC.
+  matchResources: {}

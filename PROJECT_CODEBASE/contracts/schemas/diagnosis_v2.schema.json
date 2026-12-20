@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiops.local/contracts/schemas/diagnosis_v2.schema.json",
+  "title": "DiagnosisV2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "diagnosis_attempt_id",
+    "incident_id",
+    "snapshot_id",
+    "status",
+    "capability_level",
+    "analysis_cutoff_utc",
+    "model_version_id",
+    "hypotheses",
+    "abstained",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {"const": "diagnosis_v2"},
+    "diagnosis_attempt_id": {"type": "string", "minLength": 1},
+    "incident_id": {"type": "string", "minLength": 1},
+    "snapshot_id": {"type": "string", "minLength": 1},
+    "status": {
+      "type": "string",
+      "enum": ["PENDING", "RUNNING", "COMPLETED", "ABSTAINED", "FAILED", "SUPERSEDED"]
+    },
+    "capability_level": {"type": "string", "enum": ["L0", "L1", "L2", "L3", "L4", "L5"]},
+    "analysis_cutoff_utc": {"type": "string", "format": "date-time"},
+    "model_version_id": {"type": "string", "minLength": 1},
+    "calibration_version_id": {"type": ["string", "null"]},
+    "abstained": {"type": "boolean"},
+    "abstention_reason": {"type": ["string", "null"]},
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entity_id",
+          "catalogue_id",
+          "submechanism",
+          "rank",
+          "ranking_score",
+          "support_state",
+          "supporting_evidence_ids",
+          "counter_evidence_ids",
+          "missing_evidence"
+        ],
+        "properties": {
+          "entity_id": {"type": "string", "minLength": 1},
+          "catalogue_id": {"type": "string", "minLength": 1},
+          "submechanism": {"type": "string", "minLength": 1},
+          "rank": {"type": "integer", "minimum": 1},
+          "ranking_score": {"type": "number", "minimum": 0, "maximum": 1},
+          "calibrated_probability": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+          "support_state": {"type": "string", "enum": ["SUPPORTED", "WEAK", "UNSUPPORTED", "CONTRADICTED"]},
+          "unsupported_reason": {"type": ["string", "null"]},
+          "supporting_evidence_ids": {"type": "array", "items": {"type": "string"}},
+          "counter_evidence_ids": {"type": "array", "items": {"type": "string"}},
+          "missing_evidence": {"type": "array", "items": {"type": "string"}},
+          "conflict_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["feature_schema", "ranker_backend", "embedding_backend", "context_digest"],
+      "properties": {
+        "feature_schema": {"type": "string"},
+        "ranker_backend": {"type": "string"},
+        "detector_backend": {"type": "string"},
+        "embedding_backend": {"type": "string"},
+        "context_digest": {"type": "string"},
+        "artifact_sha256": {"type": ["string", "null"]},
+        "llm_status": {"type": "string"}
+      }
+    }
+  }
+}

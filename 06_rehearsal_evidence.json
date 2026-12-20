@@ -1,0 +1,493 @@
+{
+  "started_at_utc": "2026-12-20T14:18:52.004303+00:00",
+  "cluster_uid": "bbdea0dc-7894-4055-b73d-d5d9f09da09c",
+  "console_url": "http://127.0.0.1:18760",
+  "gateway_url": "http://127.0.0.1:18001",
+  "screenshots": [
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\01_overview_baseline_desktop.png",
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\02_capacity_ai_host_desktop.png",
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\03_incident_popup_desktop.png",
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\04_toast_dismissed_bell_unread.png",
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\05_reload_bell_persists.png",
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\06_incident_workspace_desktop.png",
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\07_incident_workspace_mobile.png",
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\08_ask_ai_seat_citations.png",
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\09_knowledge_citation.png",
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\10_ask_ai_order_processor.png",
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\11_scoped_logs_deep_link.png",
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\12_review_ai_fix_modal.png",
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\13_approval_submitted_progress.png",
+    "C:\\Users\\ariha\\Desktop\\cc lab\\course project\\reports\\r1-r5-qualification\\screenshots\\14_incident_recovered_desktop.png"
+  ],
+  "steps": {
+    "preflight": {
+      "preexisting_open_incidents": {
+        "e0e70c32-83e8-4d1e-a3ea-16a15f034781": {
+          "incident_id": "e0e70c32-83e8-4d1e-a3ea-16a15f034781",
+          "app_id": "order-processor",
+          "status": "ACTION_PENDING",
+          "state_version": 2,
+          "breach_count": 2,
+          "last_impact_utc": "2026-12-16 17:49:00+00",
+          "api_present": true
+        },
+        "a5002389-7829-4b00-b0c0-f4241285cbb3": {
+          "incident_id": "a5002389-7829-4b00-b0c0-f4241285cbb3",
+          "app_id": "seat-reservation",
+          "status": "ACTION_PENDING",
+          "state_version": 4,
+          "breach_count": 3,
+          "last_impact_utc": "2026-12-16 20:29:00+00",
+          "api_present": true
+        },
+        "5ae41bbe-1324-4b28-b007-689751e3e776": {
+          "incident_id": "5ae41bbe-1324-4b28-b007-689751e3e776",
+          "app_id": "order-processor",
+          "status": "INVESTIGATING",
+          "state_version": 7,
+          "breach_count": 9,
+          "last_impact_utc": "2026-12-17 06:15:00+00",
+          "api_present": true
+        },
+        "44c85701-431b-45fa-9dfb-258d69adb5c7": {
+          "incident_id": "44c85701-431b-45fa-9dfb-258d69adb5c7",
+          "app_id": "order-processor",
+          "status": "ESCALATED",
+          "state_version": 2,
+          "breach_count": 2,
+          "last_impact_utc": "2026-12-17 06:58:00+00",
+          "api_present": true
+        },
+        "4a153ab6-f3b3-4015-aeba-13b88a278618": {
+          "incident_id": "4a153ab6-f3b3-4015-aeba-13b88a278618",
+          "app_id": "order-processor",
+          "status": "ACTION_PENDING",
+          "state_version": 3,
+          "breach_count": 10,
+          "last_impact_utc": "2026-12-17 11:23:00+00",
+          "api_present": true
+        }
+      },
+      "order_processor_incident_id": "4a153ab6-f3b3-4015-aeba-13b88a278618",
+      "baseline_pool_config": {
+        "service": "reservation-service",
+        "profile_id": "prof-default-15-5",
+        "profile_configmap": "reservation-pool-config",
+        "pool_size": 15,
+        "max_overflow": 5,
+        "pool_timeout_s": 2.0,
+        "checked_out": 0,
+        "overflow": -15
+      },
+      "ai_host": {
+        "available": true,
+        "status": "AVAILABLE",
+        "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+        "vram_used_mb": 1662.0,
+        "vram_total_mb": 6144.0,
+        "gpu_util_pct": 9.0,
+        "loaded_models": [],
+        "loaded_model": null,
+        "model_name": "qwen3.5:4b",
+        "observed_at_utc": "2026-12-20T14:18:54.180009Z"
+      }
+    },
+    "baseline": {
+      "traffic": {
+        "total_requests": 26,
+        "effective_requests": 26,
+        "successes": 26,
+        "failures": 0,
+        "conflicts_409": 0,
+        "success_rate": 1.0,
+        "failure_rate": 0.0,
+        "p95_ms": 204.56,
+        "mean_ms": 208.38,
+        "sample_errors": []
+      },
+      "overview_checks": {
+        "toastCount": 0,
+        "hasMonitoredApps": true,
+        "hasKpis": true,
+        "kpiLinks": 5
+      },
+      "capacity_checks": {
+        "hasZeroCoverageMislabel": false,
+        "len": 3773
+      },
+      "metrics_checks": {
+        "hasP95Wording": true,
+        "hasServerErrors": true
+      },
+      "ai_host_ui": {
+        "hasGpuText": true
+      }
+    },
+    "fault_and_notifications": {
+      "fault_pool_config": {
+        "service": "reservation-service",
+        "profile_id": "prof-fault-2-0",
+        "profile_configmap": "reservation-pool-fault",
+        "pool_size": 2,
+        "max_overflow": 0,
+        "pool_timeout_s": 2.0,
+        "checked_out": 0,
+        "overflow": -2
+      },
+      "fault_traffic": {
+        "total_requests": 684,
+        "effective_requests": 684,
+        "successes": 681,
+        "failures": 3,
+        "conflicts_409": 0,
+        "success_rate": 0.9956,
+        "failure_rate": 0.0044,
+        "p95_ms": 1690.92,
+        "mean_ms": 1288.32,
+        "sample_errors": [
+          "{\"detail\":\"Database connection pool exhausted\"}",
+          "{\"detail\":\"Reservation service error\"}",
+          "{\"detail\":\"Database connection pool exhausted\"}"
+        ]
+      },
+      "incident_id": "c84a5fd5-525c-4556-88bc-8513ca45e0ef",
+      "detection_to_record_ms": 63807,
+      "popup_metrics": {
+        "detection_to_record_ms": 63807,
+        "record_to_popup_ms": 1042,
+        "popup_rendered_at_utc": "2026-12-20T14:22:04.849Z"
+      },
+      "dismiss_checks": {
+        "toastCount": 0,
+        "bellCount": 1,
+        "bellLabel": "Unread incident alerts (1)"
+      },
+      "reload_checks": {
+        "toastCount": 0,
+        "bellCount": 1
+      }
+    },
+    "workspace_and_ask_ai": {
+      "workspace": {
+        "missing": [],
+        "hasSuspected": true,
+        "logsLink": "/logs?service=reservation-service&incident_id=c84a5fd5-525c-4556-88bc-8513ca45e0ef&start_utc=2026-12-20T16%3A00%3A11.136652%2B00%3A00&end_utc=2026-12-20T16%3A02%3A11.136652%2B00%3A00",
+        "metricsLink": "/metrics?service=reservation-service&incident_id=c84a5fd5-525c-4556-88bc-8513ca45e0ef&start_utc=2026-12-20T16%3A00%3A11.136652%2B00%3A00&end_utc=2026-12-20T16%3A02%3A11.136652%2B00%3A00",
+        "noOverflow1440": true
+      },
+      "mobile": {
+        "noOverflow390": true
+      },
+      "scoped_links": {
+        "logs": true,
+        "metrics": true
+      },
+      "seat_reservation_ask_ai": [
+        {
+          "len": 2835,
+          "citations": [
+            {
+              "text": "rb-m1-pool-restore \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac2"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Ordered Diagnostic Steps",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac3"
+            }
+          ],
+          "hasCompleted": true,
+          "hasManualHandoff": true,
+          "snippet": "Ask AI\n\nRead-only assistant grounded in incident evidence and approved runbooks\n\nManual action needed\nCOMPLETED \u00b7 qwen3.5:4b \u00b7 7,464 ms\n\nreservation-service \u00b7 Treat the diagnosis as suspected until confirmed by independent checks. Each question uses this incident\u2019s evidence and conversation history (read-only: Ask AI can never approve or execute changes).\n\nWhat failed?\nHow do you know?\nWhat should",
+          "question": "What happened?"
+        },
+        {
+          "len": 3065,
+          "citations": [
+            {
+              "text": "rb-m1-pool-restore \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac2"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Ordered Diagnostic Steps",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac3"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac2"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Independent Recovery Checks",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac7"
+            }
+          ],
+          "hasCompleted": true,
+          "hasManualHandoff": true,
+          "snippet": "Ask AI\n\nRead-only assistant grounded in incident evidence and approved runbooks\n\nManual action needed\nCOMPLETED \u00b7 qwen3.5:4b \u00b7 6,898 ms\n\nreservation-service \u00b7 Treat the diagnosis as suspected until confirmed by independent checks. Each question uses this incident\u2019s evidence and conversation history (read-only: Ask AI can never approve or execute changes).\n\nWhat happened? \u00b7 COMPLETED\nWhat failed?\nH",
+          "question": "What evidence supports that?"
+        },
+        {
+          "len": 2683,
+          "citations": [
+            {
+              "text": "rb-m1-pool-restore \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac2"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Ordered Diagnostic Steps",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac3"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac2"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Independent Recovery Checks",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac7"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac2"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Escalation Criteria",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac8"
+            }
+          ],
+          "hasCompleted": true,
+          "hasManualHandoff": true,
+          "snippet": "Ask AI\n\nRead-only assistant grounded in incident evidence and approved runbooks\n\nManual action needed\nCOMPLETED \u00b7 qwen3.5:4b \u00b7 4,872 ms\n\nreservation-service \u00b7 Treat the diagnosis as suspected until confirmed by independent checks. Each question uses this incident\u2019s evidence and conversation history (read-only: Ask AI can never approve or execute changes).\n\nWhat happened? \u00b7 COMPLETED\nWhat evidence ",
+          "question": "What should I do?"
+        },
+        {
+          "len": 3862,
+          "citations": [
+            {
+              "text": "rb-m1-pool-restore \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac2"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Ordered Diagnostic Steps",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac3"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac2"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Independent Recovery Checks",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac7"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac2"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Escalation Criteria",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac8"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Independent Recovery Checks",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac7"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Escalation Criteria",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac8"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac2"
+            },
+            {
+              "text": "rb-m1-pool-restore \u00b7 Ordered Diagnostic Steps",
+              "href": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac3"
+            }
+          ],
+          "hasCompleted": true,
+          "hasManualHandoff": true,
+          "snippet": "Ask AI\n\nRead-only assistant grounded in incident evidence and approved runbooks\n\nManual action needed\nUNAVAILABLE_FALLBACK \u00b7 qwen3.5:4b \u00b7 3,715 ms\n\nreservation-service \u00b7 Treat the diagnosis as suspected until confirmed by independent checks. Each question uses this incident\u2019s evidence and conversation history (read-only: Ask AI can never approve or execute changes).\n\nWhat happened? \u00b7 COMPLETED\nWha",
+          "question": "Can the system fix this?"
+        }
+      ],
+      "knowledge_citation": {
+        "url": "/knowledge?doc=rb-m1-pool-restore&chunk=rb-m1-pool-restore%3Av2.0.0%3Ac7",
+        "chunkCount": 9,
+        "len": 10003
+      },
+      "order_processor_ask_ai": [
+        {
+          "len": 2074,
+          "citations": [
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac2"
+            }
+          ],
+          "hasCompleted": true,
+          "hasManualHandoff": true,
+          "snippet": "Ask AI\n\nRead-only assistant grounded in incident evidence and approved runbooks\n\nManual action needed\nCOMPLETED \u00b7 qwen3.5:4b \u00b7 4,237 ms\n\norder-processor \u00b7 Treat the diagnosis as suspected until confirmed by independent checks. Each question uses this incident\u2019s evidence and conversation history (read-only: Ask AI can never approve or execute changes).\n\nWhat failed?\nHow do you know?\nWhat should I t",
+          "question": "What happened?"
+        },
+        {
+          "len": 2892,
+          "citations": [
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac2"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Ordered Diagnostic Steps",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac3"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac2"
+            }
+          ],
+          "hasCompleted": true,
+          "hasManualHandoff": true,
+          "snippet": "Ask AI\n\nRead-only assistant grounded in incident evidence and approved runbooks\n\nManual action needed\nCOMPLETED \u00b7 qwen3.5:4b \u00b7 6,618 ms\n\norder-processor \u00b7 Treat the diagnosis as suspected until confirmed by independent checks. Each question uses this incident\u2019s evidence and conversation history (read-only: Ask AI can never approve or execute changes).\n\nWhat happened? \u00b7 COMPLETED\nWhat failed?\nHow d",
+          "question": "What evidence supports that?"
+        },
+        {
+          "len": 3296,
+          "citations": [
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac2"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Ordered Diagnostic Steps",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac3"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac2"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Independent Recovery Checks",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac7"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Ordered Diagnostic Steps",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac3"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Escalation Criteria",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac8"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Action Prerequisites",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac4"
+            }
+          ],
+          "hasCompleted": true,
+          "hasManualHandoff": true,
+          "snippet": "Ask AI\n\nRead-only assistant grounded in incident evidence and approved runbooks\n\nManual action needed\nCOMPLETED \u00b7 qwen3.5:4b \u00b7 4,288 ms\n\norder-processor \u00b7 Treat the diagnosis as suspected until confirmed by independent checks. Each question uses this incident\u2019s evidence and conversation history (read-only: Ask AI can never approve or execute changes).\n\nWhat happened? \u00b7 COMPLETED\nWhat evidence supp",
+          "question": "What should I do?"
+        },
+        {
+          "len": 2165,
+          "citations": [
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac2"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Ordered Diagnostic Steps",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac3"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Evidence Needed to Confirm",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac2"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Independent Recovery Checks",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac7"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Ordered Diagnostic Steps",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac3"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Escalation Criteria",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac8"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Action Prerequisites",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac4"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Runbook: Network Delay, Calico Policy Denial & DNS Failure (NET-01/02/03)",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac0"
+            },
+            {
+              "text": "rb-net-dns-and-policy \u00b7 Ordered Diagnostic Steps",
+              "href": "/knowledge?doc=rb-net-dns-and-policy&chunk=rb-net-dns-and-policy%3Av2.1.0%3Ac3"
+            }
+          ],
+          "hasCompleted": true,
+          "hasManualHandoff": true,
+          "snippet": "Ask AI\n\nRead-only assistant grounded in incident evidence and approved runbooks\n\nManual action needed\nCOMPLETED \u00b7 qwen3.5:4b \u00b7 2,767 ms\n\norder-processor \u00b7 Treat the diagnosis as suspected until confirmed by independent checks. Each question uses this incident\u2019s evidence and conversation history (read-only: Ask AI can never approve or execute changes).\n\nWhat happened? \u00b7 COMPLETED\nWhat evidence supp",
+          "question": "Can the system fix this?"
+        }
+      ],
+      "ollama_fallback": {
+        "executed": false,
+        "skipped": true
+      }
+    },
+    "negative_approval_guards": {
+      "viewer_approve_status": 403,
+      "operator_approve_status": 403,
+      "drifted_digest_status": 409,
+      "action_state_preserved": "PROPOSED_AWAITING_APPROVAL"
+    },
+    "recovery": {
+      "modal_checks": {
+        "hasTarget": true,
+        "hasProposed10_5_5": true,
+        "hasRollback": true,
+        "hasApprove": true,
+        "hasReject": true,
+        "hasCancel": true,
+        "needsRefresh": false,
+        "approveDisabled": false
+      },
+      "final_action_state": "VERIFIED_RECOVERY",
+      "final_incident_status": "RESOLVED_VERIFIED",
+      "restored_pool_config": {
+        "service": "reservation-service",
+        "profile_id": "reservation-pool-good-v1",
+        "profile_configmap": "reservation-pool-good",
+        "pool_size": 10,
+        "max_overflow": 5,
+        "pool_timeout_s": 5.0,
+        "checked_out": 0,
+        "overflow": -8
+      },
+      "action_verification": "VERIFIED_RECOVERY|3|30|30|0",
+      "recovery_attribution": "AIOPS_ACTION_ASSOCIATED_RECOVERY|true",
+      "vw_seat_integrity": "0|0",
+      "post_recovery_burst": {
+        "total_requests": 33,
+        "effective_requests": 33,
+        "successes": 33,
+        "failures": 0,
+        "conflicts_409": 0,
+        "success_rate": 1.0,
+        "failure_rate": 0.0,
+        "p95_ms": 203.04,
+        "mean_ms": 198.2,
+        "sample_errors": []
+      },
+      "duplicate_approval_status": 409
+    }
+  },
+  "passed": true,
+  "resumed_incident_id": "c84a5fd5-525c-4556-88bc-8513ca45e0ef",
+  "preexisting_incidents_untouched": {
+    "verified": true,
+    "errors": []
+  },
+  "finished_at_utc": "2026-12-20T16:06:45.844074+00:00"
+}

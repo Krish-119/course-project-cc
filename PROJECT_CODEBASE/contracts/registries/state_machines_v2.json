@@ -1,0 +1,170 @@
+{
+  "version": "2.0.0",
+  "normative_source": "Stage 3 & Stage 9 p25-26 (S8-10)",
+  "capability_statuses": ["UNTESTED", "PARTIAL", "VERIFIED-IN-TEST", "VERIFIED-PORTABLE"],
+  "capability_levels": ["L0", "L1", "L2", "L3", "L4", "L5"],
+  "authority_classes": ["NATIVE", "OBSERVE", "BOUNDED", "APPROVAL", "ESCALATE"],
+  "availability_states": ["AVAILABLE", "PARTIAL", "STALE", "UNAVAILABLE", "UNSUPPORTED"],
+  "replay_classes": [
+    "REFERENCE_ONLY",
+    "EVIDENCE_REPLAYABLE",
+    "FEATURE_REPLAYABLE",
+    "INFERENCE_REPLAYABLE",
+    "BIT_IDENTICAL_NOT_GUARANTEED"
+  ],
+  "retry_error_classes": {
+    "TRANSIENT": {"auto_retry": true, "enters_reconciliation": false},
+    "DEPENDENCY_UNAVAILABLE": {"auto_retry": true, "enters_reconciliation": false},
+    "RATE_LIMITED": {"auto_retry": true, "enters_reconciliation": false},
+    "PERMANENT": {"auto_retry": false, "enters_reconciliation": false},
+    "AMBIGUOUS_EXTERNAL_OUTCOME": {"auto_retry": false, "enters_reconciliation": true}
+  },
+  "recovery_attributions": [
+    "NATIVE_RECOVERY",
+    "SPONTANEOUS_RECOVERY",
+    "FAULT_EXPIRED_OR_TEST_CLEANUP",
+    "AIOPS_ACTION_ASSOCIATED_RECOVERY",
+    "AIOPS_ACTION_CAUSALLY_SUPPORTED_IN_EXPERIMENT",
+    "MANUAL_RECOVERY",
+    "UNKNOWN_ATTRIBUTION"
+  ],
+  "aggregates": {
+    "Incident": {
+      "states": [
+        "DETECTED",
+        "INVESTIGATING",
+        "CAUSE_PROBABLE",
+        "CAUSE_UNKNOWN",
+        "MITIGATION_PENDING",
+        "MONITORING_RECOVERY",
+        "RECOVERED",
+        "REOPENED",
+        "CLOSED"
+      ],
+      "transitions": [
+        {"from": "DETECTED", "event": "START_INVESTIGATION", "to": "INVESTIGATING", "actor": "intelligence-worker", "guard": "job_lease_valid", "transaction_owner": "ops_worker"},
+        {"from": "DETECTED", "event": "NATIVE_RECOVERY_VERIFIED", "to": "RECOVERED", "actor": "recovery-verifier", "guard": "independent_verification_passed", "transaction_owner": "ops_verifier"},
+        {"from": "INVESTIGATING", "event": "DIAGNOSIS_COMPLETED", "to": "CAUSE_PROBABLE", "actor": "intelligence-worker", "guard": "hypothesis_supported_and_not_abstained", "transaction_owner": "ops_worker"},
+        {"from": "INVESTIGATING", "event": "DIAGNOSIS_ABSTAINED", "to": "CAUSE_UNKNOWN", "actor": "intelligence-worker", "guard": "abstention_reason_recorded", "transaction_owner": "ops_worker"},
+        {"from": "CAUSE_PROBABLE", "event": "REQUEST_REANALYSIS", "to": "INVESTIGATING", "actor": "operations-api", "guard": "operator_or_new_snapshot", "transaction_owner": "ops_api"},
+        {"from": "CAUSE_UNKNOWN", "event": "REQUEST_REANALYSIS", "to": "INVESTIGATING", "actor": "operations-api", "guard": "operator_or_new_snapshot", "transaction_owner": "ops_api"},
+        {"from": "CAUSE_PROBABLE", "event": "PROPOSE_MITIGATION", "to": "MITIGATION_PENDING", "actor": "recovery-executor", "guard": "eligible_proposal_linked", "transaction_owner": "ops_executor"},
+        {"from": "CAUSE_PROBABLE", "event": "NATIVE_RECOVERY_VERIFIED", "to": "RECOVERED", "actor": "recovery-verifier", "guard": "independent_verification_passed", "transaction_owner": "ops_verifier"},
+        {"from": "CAUSE_UNKNOWN", "event": "NATIVE_RECOVERY_VERIFIED", "to": "RECOVERED", "actor": "recovery-verifier", "guard": "independent_verification_passed", "transaction_owner": "ops_verifier"},
+        {"from": "MITIGATION_PENDING", "event": "DISPATCH_RECORDED", "to": "MONITORING_RECOVERY", "actor": "mutation-broker", "guard": "action_receipt_persisted", "transaction_owner": "ops_broker"},
+        {"from": "MONITORING_RECOVERY", "event": "VERIFICATION_PASSED", "to": "RECOVERED", "actor": "recovery-verifier", "guard": "independent_verification_passed", "transaction_owner": "ops_verifier"},
+        {"from": "MONITORING_RECOVERY", "event": "VERIFICATION_FAILED", "to": "INVESTIGATING", "actor": "recovery-verifier", "guard": "fresh_evidence_or_relapse_recorded", "transaction_owner": "ops_verifier"},
+        {"from": "RECOVERED", "event": "RELAPSE_DETECTED", "to": "REOPENED", "actor": "intelligence-worker", "guard": "new_sli_breach_linked", "transaction_owner": "ops_worker"},
+        {"from": "REOPENED", "event": "RESUME_INVESTIGATION", "to": "INVESTIGATING", "actor": "intelligence-worker", "guard": "new_snapshot_created", "transaction_owner": "ops_worker"},
+        {"from": "DETECTED", "event": "CLOSE_UNRESOLVED", "to": "CLOSED", "actor": "operations-api", "guard": "closure_reason_present", "transaction_owner": "ops_api"},
+        {"from": "INVESTIGATING", "event": "CLOSE_UNRESOLVED", "to": "CLOSED", "actor": "operations-api", "guard": "closure_reason_present", "transaction_owner": "ops_api"},
+        {"from": "CAUSE_PROBABLE", "event": "CLOSE_UNRESOLVED", "to": "CLOSED", "actor": "operations-api", "guard": "closure_reason_present", "transaction_owner": "ops_api"},
+        {"from": "CAUSE_UNKNOWN", "event": "CLOSE_UNRESOLVED", "to": "CLOSED", "actor": "operations-api", "guard": "closure_reason_present", "transaction_owner": "ops_api"},
+        {"from": "RECOVERED", "event": "CLOSE_VERIFIED", "to": "CLOSED", "actor": "operations-api", "guard": "closure_reason_present_and_verified", "transaction_owner": "ops_api"}
+      ]
+    },
+    "Diagnosis": {
+      "states": ["PENDING", "RUNNING", "COMPLETED", "ABSTAINED", "FAILED", "SUPERSEDED"],
+      "transitions": [
+        {"from": "PENDING", "event": "CLAIM", "to": "RUNNING", "actor": "intelligence-worker", "guard": "lease_fenced", "transaction_owner": "ops_worker"},
+        {"from": "RUNNING", "event": "COMPLETE", "to": "COMPLETED", "actor": "intelligence-worker", "guard": "cutoff_and_evidence_valid", "transaction_owner": "ops_worker"},
+        {"from": "RUNNING", "event": "ABSTAIN", "to": "ABSTAINED", "actor": "intelligence-worker", "guard": "abstention_reason_recorded", "transaction_owner": "ops_worker"},
+        {"from": "RUNNING", "event": "FAIL", "to": "FAILED", "actor": "intelligence-worker", "guard": "error_class_recorded", "transaction_owner": "ops_worker"},
+        {"from": "COMPLETED", "event": "SUPERSEDE", "to": "SUPERSEDED", "actor": "intelligence-worker", "guard": "newer_attempt_created", "transaction_owner": "ops_worker"},
+        {"from": "ABSTAINED", "event": "SUPERSEDE", "to": "SUPERSEDED", "actor": "intelligence-worker", "guard": "newer_attempt_created", "transaction_owner": "ops_worker"}
+      ]
+    },
+    "Recommendation": {
+      "states": ["PROPOSED", "POLICY_PENDING", "ELIGIBLE", "BLOCKED", "EXPIRED", "SUPERSEDED"],
+      "transitions": [
+        {"from": "PROPOSED", "event": "EVALUATE_POLICY", "to": "POLICY_PENDING", "actor": "recovery-executor", "guard": "contract_version_exists", "transaction_owner": "ops_executor"},
+        {"from": "POLICY_PENDING", "event": "POLICY_PASS", "to": "ELIGIBLE", "actor": "recovery-executor", "guard": "all_policy_gates_satisfied", "transaction_owner": "ops_executor"},
+        {"from": "POLICY_PENDING", "event": "POLICY_DENY", "to": "BLOCKED", "actor": "recovery-executor", "guard": "denial_reason_recorded", "transaction_owner": "ops_executor"},
+        {"from": "ELIGIBLE", "event": "EXPIRE", "to": "EXPIRED", "actor": "operations-api", "guard": "ttl_elapsed", "transaction_owner": "ops_api"},
+        {"from": "ELIGIBLE", "event": "SUPERSEDE", "to": "SUPERSEDED", "actor": "intelligence-worker", "guard": "newer_diagnosis_attempt", "transaction_owner": "ops_worker"}
+      ]
+    },
+    "Approval": {
+      "states": ["NOT_REQUIRED", "PENDING", "APPROVED", "REJECTED", "REVOKED", "EXPIRED"],
+      "transitions": [
+        {"from": "PENDING", "event": "APPROVE", "to": "APPROVED", "actor": "operations-api", "guard": "operator_or_admin_bound_to_target_contract_policy_gen", "transaction_owner": "ops_api"},
+        {"from": "PENDING", "event": "REJECT", "to": "REJECTED", "actor": "operations-api", "guard": "reason_present", "transaction_owner": "ops_api"},
+        {"from": "PENDING", "event": "EXPIRE", "to": "EXPIRED", "actor": "operations-api", "guard": "expiry_elapsed", "transaction_owner": "ops_api"},
+        {"from": "APPROVED", "event": "REVOKE", "to": "REVOKED", "actor": "operations-api", "guard": "actor_authorized_reason_recorded", "transaction_owner": "ops_api"},
+        {"from": "APPROVED", "event": "EXPIRE", "to": "EXPIRED", "actor": "operations-api", "guard": "expiry_elapsed", "transaction_owner": "ops_api"}
+      ]
+    },
+    "Permit": {
+      "states": ["RESERVED", "AUTHORIZED_FOR_DISPATCH", "CONSUMED", "EXPIRED", "CANCELED", "INVALIDATED", "RECONCILING"],
+      "transitions": [
+        {"from": "RESERVED", "event": "COMMIT_AUTHORIZATION", "to": "AUTHORIZED_FOR_DISPATCH", "actor": "recovery-executor", "guard": "fence_and_approval_and_policy_gen_valid", "transaction_owner": "ops_executor"},
+        {"from": "AUTHORIZED_FOR_DISPATCH", "event": "CONSUME", "to": "CONSUMED", "actor": "mutation-broker", "guard": "dispatch_attempt_persisted", "transaction_owner": "ops_broker"},
+        {"from": "AUTHORIZED_FOR_DISPATCH", "event": "EXPIRE_BEFORE_SEND", "to": "EXPIRED", "actor": "mutation-broker", "guard": "not_yet_sent_and_expired", "transaction_owner": "ops_broker"},
+        {"from": "AUTHORIZED_FOR_DISPATCH", "event": "CANCEL", "to": "CANCELED", "actor": "operations-api", "guard": "not_yet_sent", "transaction_owner": "ops_api"},
+        {"from": "AUTHORIZED_FOR_DISPATCH", "event": "INVALIDATE", "to": "INVALIDATED", "actor": "operations-api", "guard": "target_uid_rv_or_policy_gen_changed_before_send", "transaction_owner": "ops_api"},
+        {"from": "AUTHORIZED_FOR_DISPATCH", "event": "AMBIGUOUS_POST_SEND", "to": "RECONCILING", "actor": "mutation-broker", "guard": "send_started_recorded", "transaction_owner": "ops_broker"},
+        {"from": "CONSUMED", "event": "AMBIGUOUS_POST_SEND", "to": "RECONCILING", "actor": "mutation-broker", "guard": "post_send_timeout_or_revocation_race", "transaction_owner": "ops_broker"}
+      ]
+    },
+    "Execution": {
+      "states": ["NOT_PLANNED", "READY", "SEND_STARTED", "SUCCEEDED", "FAILED", "OUTCOME_UNKNOWN"],
+      "transitions": [
+        {"from": "NOT_PLANNED", "event": "PLAN", "to": "READY", "actor": "recovery-executor", "guard": "permit_committed", "transaction_owner": "ops_executor"},
+        {"from": "READY", "event": "DISPATCH_SEND", "to": "SEND_STARTED", "actor": "mutation-broker", "guard": "permit_valid_and_kill_switch_clear", "transaction_owner": "ops_broker"},
+        {"from": "READY", "event": "PRE_SEND_ABORT", "to": "FAILED", "actor": "mutation-broker", "guard": "pre_send_guard_failed", "transaction_owner": "ops_broker"},
+        {"from": "SEND_STARTED", "event": "ADMISSION_AND_READBACK_OK", "to": "SUCCEEDED", "actor": "mutation-broker", "guard": "postcondition_verified", "transaction_owner": "ops_broker"},
+        {"from": "SEND_STARTED", "event": "ADMISSION_DENIED", "to": "FAILED", "actor": "mutation-broker", "guard": "rejected_before_persistence", "transaction_owner": "ops_broker"},
+        {"from": "SEND_STARTED", "event": "POST_SEND_AMBIGUOUS", "to": "OUTCOME_UNKNOWN", "actor": "mutation-broker", "guard": "timeout_or_transport_error_after_send", "transaction_owner": "ops_broker"}
+      ]
+    },
+    "Reconciliation": {
+      "states": ["PENDING", "RUNNING", "EFFECT_CONFIRMED", "NO_EFFECT_CONFIRMED", "STILL_UNKNOWN"],
+      "transitions": [
+        {"from": "PENDING", "event": "START_RECONCILE", "to": "RUNNING", "actor": "recovery-executor", "guard": "target_fence_retained", "transaction_owner": "ops_executor"},
+        {"from": "RUNNING", "event": "CONFIRM_EFFECT", "to": "EFFECT_CONFIRMED", "actor": "recovery-executor", "guard": "fresh_readback_matches_postcondition", "transaction_owner": "ops_executor"},
+        {"from": "RUNNING", "event": "CONFIRM_NO_EFFECT", "to": "NO_EFFECT_CONFIRMED", "actor": "recovery-executor", "guard": "quiescence_and_audit_confirm_absent", "transaction_owner": "ops_executor"},
+        {"from": "RUNNING", "event": "UNRESOLVABLE", "to": "STILL_UNKNOWN", "actor": "recovery-executor", "guard": "escalate_without_blind_retry", "transaction_owner": "ops_executor"}
+      ]
+    },
+    "Verification": {
+      "states": ["PENDING", "RUNNING", "VERIFIED_RECOVERED", "NOT_RECOVERED", "INCONCLUSIVE", "STALE_EVIDENCE"],
+      "transitions": [
+        {"from": "PENDING", "event": "START_VERIFY", "to": "RUNNING", "actor": "recovery-verifier", "guard": "fresh_observation_window_opened", "transaction_owner": "ops_verifier"},
+        {"from": "RUNNING", "event": "PASS_ALL_GATES", "to": "VERIFIED_RECOVERED", "actor": "recovery-verifier", "guard": "fresh_sli_and_clearance_and_integrity_and_relapse_ok", "transaction_owner": "ops_verifier"},
+        {"from": "RUNNING", "event": "FAIL_SLI_OR_CLEARANCE", "to": "NOT_RECOVERED", "actor": "recovery-verifier", "guard": "evidence_complete", "transaction_owner": "ops_verifier"},
+        {"from": "RUNNING", "event": "MISSING_REQUIRED_SIGNAL", "to": "INCONCLUSIVE", "actor": "recovery-verifier", "guard": "missing_modality_recorded", "transaction_owner": "ops_verifier"},
+        {"from": "RUNNING", "event": "EXPIRED_WINDOW", "to": "STALE_EVIDENCE", "actor": "recovery-verifier", "guard": "freshness_budget_exceeded", "transaction_owner": "ops_verifier"}
+      ]
+    },
+    "Notification": {
+      "states": ["QUEUED", "SENT", "RETRY_PENDING", "FAILED", "DEAD_LETTER"],
+      "transitions": [
+        {"from": "QUEUED", "event": "DELIVER_OK", "to": "SENT", "actor": "operations-api", "guard": "receiver_ack", "transaction_owner": "ops_notifier"},
+        {"from": "QUEUED", "event": "DELIVER_RETRYABLE", "to": "RETRY_PENDING", "actor": "operations-api", "guard": "attempts_below_max", "transaction_owner": "ops_notifier"},
+        {"from": "RETRY_PENDING", "event": "DELIVER_OK", "to": "SENT", "actor": "operations-api", "guard": "receiver_ack", "transaction_owner": "ops_notifier"},
+        {"from": "RETRY_PENDING", "event": "DELIVER_RETRYABLE", "to": "RETRY_PENDING", "actor": "operations-api", "guard": "attempts_below_max", "transaction_owner": "ops_notifier"},
+        {"from": "RETRY_PENDING", "event": "DELIVER_EXHAUSTED", "to": "DEAD_LETTER", "actor": "operations-api", "guard": "max_attempts_reached", "transaction_owner": "ops_notifier"},
+        {"from": "QUEUED", "event": "DELIVER_PERMANENT_FAIL", "to": "FAILED", "actor": "operations-api", "guard": "permanent_error_class", "transaction_owner": "ops_notifier"}
+      ]
+    },
+    "Attribution": {
+      "states": [
+        "UNKNOWN_ATTRIBUTION",
+        "NATIVE_RECOVERY",
+        "SPONTANEOUS_RECOVERY",
+        "FAULT_EXPIRED_OR_TEST_CLEANUP",
+        "AIOPS_ACTION_ASSOCIATED_RECOVERY",
+        "AIOPS_ACTION_CAUSALLY_SUPPORTED_IN_EXPERIMENT",
+        "MANUAL_RECOVERY"
+      ],
+      "transitions": [
+        {"from": "UNKNOWN_ATTRIBUTION", "event": "ASSIGN_NATIVE", "to": "NATIVE_RECOVERY", "actor": "recovery-verifier", "guard": "controller_event_preceded_recovery", "transaction_owner": "ops_verifier"},
+        {"from": "UNKNOWN_ATTRIBUTION", "event": "ASSIGN_SPONTANEOUS", "to": "SPONTANEOUS_RECOVERY", "actor": "recovery-verifier", "guard": "no_aiops_or_native_intervention", "transaction_owner": "ops_verifier"},
+        {"from": "UNKNOWN_ATTRIBUTION", "event": "ASSIGN_CLEANUP", "to": "FAULT_EXPIRED_OR_TEST_CLEANUP", "actor": "recovery-verifier", "guard": "injector_cleanup_timestamp_preceded_recovery", "transaction_owner": "ops_verifier"},
+        {"from": "UNKNOWN_ATTRIBUTION", "event": "ASSIGN_ASSOCIATED", "to": "AIOPS_ACTION_ASSOCIATED_RECOVERY", "actor": "recovery-verifier", "guard": "verified_action_preceded_recovery_in_timeline", "transaction_owner": "ops_verifier"},
+        {"from": "AIOPS_ACTION_ASSOCIATED_RECOVERY", "event": "UPGRADE_CAUSAL_EXPERIMENT", "to": "AIOPS_ACTION_CAUSALLY_SUPPORTED_IN_EXPERIMENT", "actor": "recovery-verifier", "guard": "experiment_run_id_and_matched_control_present", "transaction_owner": "ops_verifier"},
+        {"from": "UNKNOWN_ATTRIBUTION", "event": "ASSIGN_MANUAL", "to": "MANUAL_RECOVERY", "actor": "recovery-verifier", "guard": "operator_manual_intervention_recorded", "transaction_owner": "ops_verifier"}
+      ]
+    }
+  }
+}

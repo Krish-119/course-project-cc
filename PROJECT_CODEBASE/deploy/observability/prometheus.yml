@@ -1,0 +1,46 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: booking-gateway
+    static_configs:
+      - targets: ["booking-gateway:8001"]
+        labels:
+          namespace: app-workload
+          service: booking-gateway
+
+  - job_name: availability-service
+    static_configs:
+      - targets: ["availability-service:8002"]
+        labels:
+          namespace: app-workload
+          service: availability-service
+
+  - job_name: reservation-service
+    static_configs:
+      - targets: ["reservation-service:8003"]
+        labels:
+          namespace: app-workload
+          service: reservation-service
+
+  - job_name: postgres-exporter
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+        labels:
+          namespace: app-workload
+          service: app-postgres
+
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:8888"]
+        labels:
+          namespace: aiops-observability
+          service: otel-collector
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels:
+          namespace: aiops-observability
+          service: prometheus

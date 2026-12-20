@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiops.local/contracts/schemas/diagnosis_v1.schema.json",
+  "title": "DiagnosisV1",
+  "type": "object",
+  "required": [
+    "analysis_id",
+    "incident_id",
+    "decision",
+    "causal_chain",
+    "model_version_id",
+    "context_digest",
+    "analysis_cutoff_utc",
+    "coverage_summary",
+    "ranked_candidates"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "analysis_id": { "type": "string" },
+    "incident_id": { "type": "string" },
+    "job_id": { "type": ["string", "null"] },
+    "decision": { "enum": ["DIAGNOSED", "INSUFFICIENT_EVIDENCE"] },
+    "causal_chain": {
+      "type": "object",
+      "required": [
+        "symptom",
+        "affected_component",
+        "originating_component",
+        "failure_mechanism",
+        "probable_underlying_cause"
+      ],
+      "properties": {
+        "symptom": { "type": "string" },
+        "affected_component": { "type": "string" },
+        "originating_component": { "type": ["string", "null"] },
+        "failure_mechanism": {
+          "type": "string",
+          "enum": [
+            "M1_CLIENT_POOL_EXHAUSTION",
+            "M2_RELEASE_REGRESSION",
+            "M3_TRANSIENT_RESOURCE_STALL",
+            "M4_DB_LOCK_CONTENTION",
+            "M5_AMBIGUOUS_DEPENDENCY_PATH"
+          ]
+        },
+        "probable_underlying_cause": { "type": "string" }
+      }
+    },
+    "model_version_id": { "type": "string" },
+    "ranker_backend": {
+      "type": ["string", "null"],
+      "enum": ["deterministic_expert_rules", "trained_artifact", null]
+    },
+    "if_backend": {
+      "type": ["string", "null"],
+      "enum": ["fitted_isolation_forest", "heuristic_proxy", "unavailable", null]
+    },
+    "embedding_backend": { "type": ["string", "null"] },
+    "context_digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "analysis_cutoff_utc": { "type": "string", "format": "date-time" },
+    "duration_ms": { "type": "integer", "minimum": 0 },
+    "abstention_reasons": { "type": "array", "items": { "type": "string" } },
+    "coverage_summary": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "ranked_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rank_pos",
+          "component_uid",
+          "mechanism_id",
+          "ranking_score",
+          "score_semantics",
+          "coverage",
+          "corroborating_modalities",
+          "contradiction_score",
+          "supporting_evidence_ids",
+          "contradicting_evidence_ids"
+        ],
+        "properties": {
+          "rank_pos": { "type": "integer", "minimum": 1 },
+          "component_uid": { "type": "string" },
+          "mechanism_id": { "type": "string" },
+          "ranking_score": { "type": "number", "minimum": 0, "maximum": 1 },
+          "score_semantics": { "const": "uncalibrated_ranking_score" },
+          "rule_score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "coverage": { "type": "number", "minimum": 0, "maximum": 1 },
+          "corroborating_modalities": { "type": "integer", "minimum": 0 },
+          "contradiction_score": { "type": "number", "minimum": 0, "maximum": 1 },
+          "feature_attributions": { "type": "object" },
+          "supporting_evidence_ids": { "type": "array", "items": { "type": "string" } },
+          "contradicting_evidence_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "evidence_items": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "agent_investigation": {
+      "type": ["object", "null"],
+      "required": ["agent_status", "citations_valid", "cited_chunk_ids"],
+      "properties": {
+        "agent_status": { "enum": ["COMPLETED", "UNAVAILABLE_FALLBACK", "TIMEOUT_FALLBACK", "DISABLED"] },
+        "model_name": { "type": ["string", "null"] },
+        "hypotheses_json": { "type": "array", "items": { "type": "object" } },
+        "citations_valid": { "type": "boolean" },
+        "cited_chunk_ids": { "type": "array", "items": { "type": "string" } },
+        "operator_summary": { "type": ["string", "null"] },
+        "tool_calls_used": { "type": "integer", "minimum": 0 },
+        "elapsed_ms": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "created_at_utc": { "type": "string", "format": "date-time" }
+  }
+}

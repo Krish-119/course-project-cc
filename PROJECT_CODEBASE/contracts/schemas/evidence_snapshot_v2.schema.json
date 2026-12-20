@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiops.local/contracts/schemas/evidence_snapshot_v2.schema.json",
+  "title": "EvidenceSnapshotV2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "incident_id",
+    "application_id",
+    "cluster_id",
+    "analysis_cutoff_utc",
+    "window_start_utc",
+    "window_end_utc",
+    "source_health",
+    "evidence_items",
+    "evidence_conflicts",
+    "replay_class",
+    "redaction_policy_version",
+    "manifest_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "evidence_snapshot_v2"},
+    "snapshot_id": {"type": "string", "minLength": 1},
+    "incident_id": {"type": "string", "minLength": 1},
+    "application_id": {"type": "string", "minLength": 1},
+    "cluster_id": {"type": "string", "minLength": 1},
+    "analysis_cutoff_utc": {"type": "string", "format": "date-time"},
+    "window_start_utc": {"type": "string", "format": "date-time"},
+    "window_end_utc": {"type": "string", "format": "date-time"},
+    "clock_skew_ms": {"type": "integer", "minimum": 0},
+    "replay_class": {
+      "type": "string",
+      "enum": [
+        "REFERENCE_ONLY",
+        "EVIDENCE_REPLAYABLE",
+        "FEATURE_REPLAYABLE",
+        "INFERENCE_REPLAYABLE",
+        "BIT_IDENTICAL_NOT_GUARANTEED"
+      ]
+    },
+    "redaction_policy_version": {"type": "string", "minLength": 1},
+    "manifest_sha256": {"type": "string", "pattern": "^(sha256:)?[a-f0-9]{64}$"},
+    "artifact_uri": {"type": ["string", "null"]},
+    "source_health": {
+      "type": "object",
+      "required": ["metrics", "logs", "traces", "kubernetes_state"],
+      "additionalProperties": {
+        "type": "string",
+        "enum": ["AVAILABLE", "PARTIAL", "STALE", "UNAVAILABLE", "UNSUPPORTED"]
+      }
+    },
+    "evidence_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "entity_uid",
+          "source",
+          "signal_type",
+          "measure",
+          "event_time_utc",
+          "observed_time_utc",
+          "ingested_time_utc",
+          "availability",
+          "payload_sha256"
+        ],
+        "properties": {
+          "evidence_id": {"type": "string", "minLength": 1},
+          "entity_uid": {"type": "string", "minLength": 1},
+          "source": {"type": "string", "minLength": 1},
+          "signal_type": {
+            "type": "string",
+            "enum": ["metric", "log", "trace", "k8s_event", "k8s_change", "probe", "db_stat"]
+          },
+          "measure": {"type": "string", "minLength": 1},
+          "unit": {"type": "string"},
+          "value": {"type": ["number", "string", "boolean", "null"]},
+          "event_time_utc": {"type": "string", "format": "date-time"},
+          "observed_time_utc": {"type": "string", "format": "date-time"},
+          "ingested_time_utc": {"type": "string", "format": "date-time"},
+          "availability": {
+            "type": "string",
+            "enum": ["AVAILABLE", "PARTIAL", "STALE", "UNAVAILABLE", "UNSUPPORTED"]
+          },
+          "freshness_lag_ms": {"type": ["number", "null"], "minimum": 0},
+          "payload_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "redacted": {"type": "boolean"}
+        }
+      }
+    },
+    "evidence_conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["conflict_id", "evidence_ids", "explanation"],
+        "properties": {
+          "conflict_id": {"type": "string", "minLength": 1},
+          "evidence_ids": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+          "explanation": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

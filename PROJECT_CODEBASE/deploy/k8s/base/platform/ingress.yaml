@@ -1,0 +1,33 @@
+# Controller-agnostic standard Kubernetes TLS Ingress (ADR-10):
+# Following community ingress-nginx retirement (March 2026), uses standard networking.k8s.io/v1
+# without retired ingress-nginx-specific annotations; compatible with Traefik, Envoy/Contour, or NGINX Gateway.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aiops-console-ingress
+  namespace: aiops-platform
+  labels:
+    app.kubernetes.io/part-of: aiops-platform
+spec:
+  tls:
+    - hosts:
+        - aiops.local
+      secretName: aiops-tls-cert
+  rules:
+    - host: aiops.local
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: operations-api
+                port:
+                  number: 8000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: operations-console
+                port:
+                  number: 80

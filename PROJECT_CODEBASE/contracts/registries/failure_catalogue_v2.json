@@ -1,0 +1,1650 @@
+{
+  "version": "2.0.0",
+  "normative_source": "Stage 2/3/9 via 05_FAILURE_SUBCASES.csv & 05_REQUIREMENTS_TRACEABILITY.csv",
+  "entry_count": 44,
+  "subcase_count": 98,
+  "entries": [
+    {
+      "catalogue_id": "APP-01",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p6; S03 p6, p23; S09 p3",
+      "summary": "APP-01 Mechanism family Process/container crash. Must distinguish application exit, OOM, failed liveness action, node loss and intentional termination.",
+      "implementation_mapping": "FR-007, 012, 016, 022. Correlate termination reason and previous exit with restart count, Pod events, revision and node heartbeat. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-NAT-001; possibly A6- ACT-001/002 | NATIVE / APPROVAL | Repeated crash needs mechanism diagnosis; native restart is not causal repair.",
+      "acceptance_oracle": "Controlled process exit identifies the failed container and native restart. Rollout deletion, OOM, probe kill and lost node report their own initiating event.",
+      "individual_test_reference": "G-APP-01 (AC-04, 17); G-APP-01.01 through G-APP-01.05 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "NATIVE",
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-APP-01.01",
+          "candidate_or_control": "application exit",
+          "positive_fixture_and_observable": "nonzero process exit precedes restart",
+          "expected_positive_discriminator": "application exit",
+          "negative_fixture_and_observable": "rollout deletion event precedes clean exit",
+          "expected_negative_discriminator": "Withhold application exit as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p6; S03 p6, p23; S09 p3"
+        },
+        {
+          "case_id": "G-APP-01.02",
+          "candidate_or_control": "OOM kill",
+          "positive_fixture_and_observable": "OOMKilled reason and limit evidence",
+          "expected_positive_discriminator": "OOM kill",
+          "negative_fixture_and_observable": "nonzero exit with headroom",
+          "expected_negative_discriminator": "Withhold OOM kill as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p6; S03 p6, p23; S09 p3"
+        },
+        {
+          "case_id": "G-APP-01.03",
+          "candidate_or_control": "liveness termination",
+          "positive_fixture_and_observable": "probe failure precedes kubelet kill",
+          "expected_positive_discriminator": "liveness termination",
+          "negative_fixture_and_observable": "crash precedes probe failure",
+          "expected_negative_discriminator": "Withhold liveness termination as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p6; S03 p6, p23; S09 p3"
+        },
+        {
+          "case_id": "G-APP-01.04",
+          "candidate_or_control": "node loss",
+          "positive_fixture_and_observable": "lost heartbeat across Pods",
+          "expected_positive_discriminator": "node loss",
+          "negative_fixture_and_observable": "single Pod exit on Ready node",
+          "expected_negative_discriminator": "Withhold node loss as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p6; S03 p6, p23; S09 p3"
+        },
+        {
+          "case_id": "G-APP-01.05",
+          "candidate_or_control": "intentional termination",
+          "positive_fixture_and_observable": "revision or deletion event precedes clean shutdown",
+          "expected_positive_discriminator": "intentional termination",
+          "negative_fixture_and_observable": "unplanned exit on unchanged revision",
+          "expected_negative_discriminator": "Withhold intentional termination as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p6; S03 p6, p23; S09 p3"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "APP-02",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p6; S03 p6, p23; S09 p3",
+      "summary": "APP-02 Mechanism family Unhandled exception/application failure; rollback is conditional only when change evidence and an approved known-good target exist.",
+      "implementation_mapping": "FR-012, 023, 030. Join server exception signature to the failed span, endpoint semantics and revision history. Stage 9 baseline: OBSERVE; APPROVAL only for validated exact rollback. Candidate Stage 6 actions require per-target qualification: A6-ACT-001 if change-related | OBSERVE / APPROVAL | No generic code repair.",
+      "acceptance_oracle": "Known exception identifies the server revision. Expected client 4xx and infrastructure failures without exception evidence do not qualify for rollback.",
+      "individual_test_reference": "G-APP-02 (AC-04, 19, 36)",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "APP-03",
+      "taxonomy": "symptom",
+      "source_location": "S02 p7; S03 p6, p23; S09 p3",
+      "summary": "APP-03 Symptom class Application latency regression is not itself a root mechanism. Candidates include local compute regression, downstream wait, CPU saturation/throttling, queueing, storage/DB wait, network delay, lock contention and rollout/config regression.",
+      "implementation_mapping": "FR-007, 015, 016. Split request latency into local processing and dependency wait, then compare candidate evidence at the same demand. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: ACT-001/004/005/008/009 | OBSERVE / APPROVAL | action.",
+      "acceptance_oracle": "Delay local processing and a downstream dependency in separate runs; the assigned origin moves to the delayed component. A slow parent span alone leaves mechanism unresolved.",
+      "individual_test_reference": "G-APP-03 (AC-02, 04); G-APP-03.01 through G-APP-03.10 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-APP-03.01",
+          "candidate_or_control": "local compute",
+          "positive_fixture_and_observable": "local self time rises with healthy dependencies",
+          "expected_positive_discriminator": "local compute",
+          "negative_fixture_and_observable": "child wait accounts for delay",
+          "expected_negative_discriminator": "Withhold local compute as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p3"
+        },
+        {
+          "case_id": "G-APP-03.02",
+          "candidate_or_control": "downstream wait",
+          "positive_fixture_and_observable": "child time rises and caller self time stays stable",
+          "expected_positive_discriminator": "downstream wait",
+          "negative_fixture_and_observable": "caller-only delay",
+          "expected_negative_discriminator": "Withhold downstream wait as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p3"
+        },
+        {
+          "case_id": "G-APP-03.03",
+          "candidate_or_control": "CPU saturation",
+          "positive_fixture_and_observable": "fixed demand strains capacity with SLI impact",
+          "expected_positive_discriminator": "CPU saturation",
+          "negative_fixture_and_observable": "high CPU with healthy SLI",
+          "expected_negative_discriminator": "Withhold CPU saturation as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p3"
+        },
+        {
+          "case_id": "G-APP-03.04",
+          "candidate_or_control": "CPU throttling",
+          "positive_fixture_and_observable": "limit-bound throttled time rises",
+          "expected_positive_discriminator": "CPU throttling",
+          "negative_fixture_and_observable": "busy CPU without throttling",
+          "expected_negative_discriminator": "Withhold CPU throttling as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p3"
+        },
+        {
+          "case_id": "G-APP-03.05",
+          "candidate_or_control": "queueing",
+          "positive_fixture_and_observable": "queue age rises before delayed requests",
+          "expected_positive_discriminator": "queueing",
+          "negative_fixture_and_observable": "long handler with empty queue",
+          "expected_negative_discriminator": "Withhold queueing as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p3"
+        },
+        {
+          "case_id": "G-APP-03.06",
+          "candidate_or_control": "storage wait",
+          "positive_fixture_and_observable": "storage I/O wait and request time rise together",
+          "expected_positive_discriminator": "storage wait",
+          "negative_fixture_and_observable": "normal storage timings",
+          "expected_negative_discriminator": "Withhold storage wait as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p3"
+        },
+        {
+          "case_id": "G-APP-03.07",
+          "candidate_or_control": "DB wait",
+          "positive_fixture_and_observable": "DB wait evidence tracks slow child calls",
+          "expected_positive_discriminator": "DB wait",
+          "negative_fixture_and_observable": "normal DB wait",
+          "expected_negative_discriminator": "Withhold DB wait as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p3"
+        },
+        {
+          "case_id": "G-APP-03.08",
+          "candidate_or_control": "network delay",
+          "positive_fixture_and_observable": "path probes corroborate transit delay",
+          "expected_positive_discriminator": "network delay",
+          "negative_fixture_and_observable": "server sleep with healthy network",
+          "expected_negative_discriminator": "Withhold network delay as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p3"
+        },
+        {
+          "case_id": "G-APP-03.09",
+          "candidate_or_control": "lock contention",
+          "positive_fixture_and_observable": "blocker edge precedes stalled request",
+          "expected_positive_discriminator": "lock contention",
+          "negative_fixture_and_observable": "slow query with no lock",
+          "expected_negative_discriminator": "Withhold lock contention as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p3"
+        },
+        {
+          "case_id": "G-APP-03.10",
+          "candidate_or_control": "rollout/config regression",
+          "positive_fixture_and_observable": "matched-load regression starts with implicated revision or setting",
+          "expected_positive_discriminator": "rollout/config regression",
+          "negative_fixture_and_observable": "unchanged revision with only downstream delay",
+          "expected_negative_discriminator": "Withhold rollout/config regression as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p3"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "APP-04",
+      "taxonomy": "symptom",
+      "source_location": "S02 p7; S03 p6, p23; S09 p4",
+      "summary": "APP-04 Symptom class Elevated server error rate requires mechanism discrimination among application exception, dependency error, overload, rollout, bad routing/configuration and other causes.",
+      "implementation_mapping": "FR-007, 016. Join route-level status codes and trace errors to exception, dependency, demand and revision evidence. Stage 9 baseline: OBSERVE. Candidate Stage 6 actions require per-target qualification: mechanism-dependent | OBSERVE / APPROVAL | from app, dependency, overload or rollout.",
+      "acceptance_oracle": "Controlled 5xx identifies the supported initiating mechanism. Invalid requests returning expected 4xx do not raise server-failure incidents.",
+      "individual_test_reference": "G-APP-04 (AC-02, 04); G-APP-04.01 through G-APP-04.05 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-APP-04.01",
+          "candidate_or_control": "application exception",
+          "positive_fixture_and_observable": "server-side exception matches failed request",
+          "expected_positive_discriminator": "application exception",
+          "negative_fixture_and_observable": "valid client 4xx",
+          "expected_negative_discriminator": "Withhold application exception as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p4"
+        },
+        {
+          "case_id": "G-APP-04.02",
+          "candidate_or_control": "dependency error",
+          "positive_fixture_and_observable": "downstream failures precede caller errors",
+          "expected_positive_discriminator": "dependency error",
+          "negative_fixture_and_observable": "caller exception with healthy dependency",
+          "expected_negative_discriminator": "Withhold dependency error as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p4"
+        },
+        {
+          "case_id": "G-APP-04.03",
+          "candidate_or_control": "overload",
+          "positive_fixture_and_observable": "saturation precedes capacity-bound failures",
+          "expected_positive_discriminator": "overload",
+          "negative_fixture_and_observable": "healthy high demand",
+          "expected_negative_discriminator": "Withhold overload as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p4"
+        },
+        {
+          "case_id": "G-APP-04.04",
+          "candidate_or_control": "rollout",
+          "positive_fixture_and_observable": "only changed revision fails at matched demand",
+          "expected_positive_discriminator": "rollout",
+          "negative_fixture_and_observable": "all revisions affected by upstream ingress",
+          "expected_negative_discriminator": "Withhold rollout as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p4"
+        },
+        {
+          "case_id": "G-APP-04.05",
+          "candidate_or_control": "routing/configuration",
+          "positive_fixture_and_observable": "route membership or target mismatch with healthy direct endpoint",
+          "expected_positive_discriminator": "routing/configuration",
+          "negative_fixture_and_observable": "direct endpoint itself fails",
+          "expected_negative_discriminator": "Withhold routing/configuration as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p7; S03 p6, p23; S09 p4"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "APP-05",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p7; S03 p6, p23; S09 p4",
+      "summary": "APP-05 Mechanism family Hung process/deadlock/stall, conditional on application/runtime evidence and workload semantics.",
+      "implementation_mapping": "FR-012, 034. Compare handler completion and runtime progress with liveness, throughput and the registered job duration. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-ACT-002 may mitigate | APPROVAL | Restart may be only temporary mitigation.",
+      "acceptance_oracle": "A blocked handler stays alive and stops making progress; record the stall. A valid long-running job with continued progress produces no deadlock claim or kill.",
+      "individual_test_reference": "G-APP-05 (AC-04, 25)",
+      "default_authorities": [
+        "NATIVE",
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "RES-01",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p8; S03 p6, p23; S09 p4",
+      "summary": "RES-01 Mechanism CPU saturation under workload. High CPU without SLI degradation is counterevidence to incident classification.",
+      "implementation_mapping": "FR-011, 021. Condition CPU utilization and saturation on demand, request latency, configured resources and native HPA state. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-NAT-003; A6-ACT-004 only if registered | NATIVE / APPROVAL | Healthy high CPU is a negative control.",
+      "acceptance_oracle": "CPU stress at fixed load with latency degradation identifies saturation. Equally high CPU with healthy SLIs and headroom produces no incident.",
+      "individual_test_reference": "G-RES-01 (AC-03, 16)",
+      "default_authorities": [
+        "NATIVE",
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "RES-02",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p8; S03 p6, p23; S09 p4",
+      "summary": "RES-02 Mechanism CPU throttling, requiring limit/cgroup evidence rather than CPU level alone.",
+      "implementation_mapping": "FR-012. Join configured CPU limit and cgroup throttled time to request latency and demand. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-004 | APPROVAL | Requires throttling evidence, not CPU level alone.",
+      "acceptance_oracle": "Low limit plus load and throttled time identifies throttling. High CPU without throttling evidence cannot support that diagnosis.",
+      "individual_test_reference": "G-RES-02 (AC-04)",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "RES-03",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p8; S03 p6, p23; S09 p4",
+      "summary": "RES-03 Mechanism Memory leak/unbounded growth; cache warm-up or stable workload-dependent growth are controls.",
+      "implementation_mapping": "FR-012, 034. Compare working-set slope across comparable workload windows with GC/cache and rollout context. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-002 mitigation; A6- ACT-004 capacity mitigation | APPROVAL | Neither is a mechanism fix for a leak.",
+      "acceptance_oracle": "Persistent retained-memory growth at fixed demand supports a leak. Cache warm-up that plateaus and stable workload-dependent growth do not.",
+      "individual_test_reference": "G-RES-03 (AC-04, 29)",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "RES-04",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p9; S03 p7, p23; S09 p4",
+      "summary": "RES-04 Mechanism Pod/container OOM or memory-limit violation. Must not be conflated with node pressure.",
+      "implementation_mapping": "FR-017, 022. Attribute memory termination using container reason, memory limit and trajectory, and node conditions. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-NAT-001; possibly A6-ACT-004 | NATIVE / APPROVAL | Distinguish container OOM from node pressure.",
+      "acceptance_oracle": "Isolated limit breach with OOMKilled identifies container OOM. Crash below the limit and node-pressure eviction with a healthy container limit select different mechanisms.",
+      "individual_test_reference": "G-RES-04 (AC-18)",
+      "default_authorities": [
+        "NATIVE",
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "RES-05",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p9; S03 p7, p23; S09 p4",
+      "summary": "RES-05 Mechanism Node MemoryPressure/DiskPressure/PIDPressure and eviction. Kubernetes documents node-pressure eviction separately from OOM container restart.",
+      "implementation_mapping": "FR-012, 022. Join per-node pressure condition with eviction reason, affected Pods and resource headroom. Stage 9 baseline: NATIVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-NAT-002; A6-ACT-017 only in validated multi-node context | NATIVE / APPROVAL | Node pressure/failure semantics differ.",
+      "acceptance_oracle": "MemoryPressure, DiskPressure and PIDPressure fixtures each identify the corresponding node resource. Container-only OOM on a healthy node does not produce a node-pressure diagnosis.",
+      "individual_test_reference": "G-RES-05 (AC-18); G-RES-05.01 through G-RES-05.03 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "NATIVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-RES-05.01",
+          "candidate_or_control": "node memory pressure",
+          "positive_fixture_and_observable": "MemoryPressure and eviction at node scope",
+          "expected_positive_discriminator": "node memory pressure",
+          "negative_fixture_and_observable": "Pod-only OOM",
+          "expected_negative_discriminator": "Withhold node memory pressure as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p9; S03 p7, p23; S09 p4"
+        },
+        {
+          "case_id": "G-RES-05.02",
+          "candidate_or_control": "node disk pressure",
+          "positive_fixture_and_observable": "DiskPressure and eviction",
+          "expected_positive_discriminator": "node disk pressure",
+          "negative_fixture_and_observable": "workload-volume quota only",
+          "expected_negative_discriminator": "Withhold node disk pressure as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p9; S03 p7, p23; S09 p4"
+        },
+        {
+          "case_id": "G-RES-05.03",
+          "candidate_or_control": "node PID pressure",
+          "positive_fixture_and_observable": "PIDPressure and eviction",
+          "expected_positive_discriminator": "node PID pressure",
+          "negative_fixture_and_observable": "healthy node with one crashed process",
+          "expected_negative_discriminator": "Withhold node PID pressure as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p9; S03 p7, p23; S09 p4"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "STO-01",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p9; S03 p7, p23; S09 p4",
+      "summary": "STO-01 Mechanism Filesystem/PVC capacity or inode exhaustion; distinguish workload volume, node filesystem and backend quota.",
+      "implementation_mapping": "FR-012, 023. Correlate failing writes to byte/inode availability and quota at volume, node and backend scopes. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-010; A6-ACT-011 | APPROVAL / ESCALATE | Capacity, inode and node- filesystem cases differ.",
+      "acceptance_oracle": "A full isolated volume with failed writes identifies the limiting scope. High utilization with free inodes, adequate headroom and successful writes produces no exhaustion diagnosis.",
+      "individual_test_reference": "G-STO-01 (AC-04); G-STO-01.01 through G-STO-01.04 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-STO-01.01",
+          "candidate_or_control": "volume byte capacity",
+          "positive_fixture_and_observable": "free bytes exhausted on workload volume and write fails",
+          "expected_positive_discriminator": "volume byte capacity",
+          "negative_fixture_and_observable": "high usage with successful writes",
+          "expected_negative_discriminator": "Withhold volume byte capacity as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p9; S03 p7, p23; S09 p4"
+        },
+        {
+          "case_id": "G-STO-01.02",
+          "candidate_or_control": "inode exhaustion",
+          "positive_fixture_and_observable": "inodes exhausted with free bytes remaining",
+          "expected_positive_discriminator": "inode exhaustion",
+          "negative_fixture_and_observable": "inode headroom with failed backend quota",
+          "expected_negative_discriminator": "Withhold inode exhaustion as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p9; S03 p7, p23; S09 p4"
+        },
+        {
+          "case_id": "G-STO-01.03",
+          "candidate_or_control": "node filesystem",
+          "positive_fixture_and_observable": "node filesystem pressure impacts Pods on node",
+          "expected_positive_discriminator": "node filesystem",
+          "negative_fixture_and_observable": "isolated PVC full",
+          "expected_negative_discriminator": "Withhold node filesystem as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p9; S03 p7, p23; S09 p4"
+        },
+        {
+          "case_id": "G-STO-01.04",
+          "candidate_or_control": "backend quota",
+          "positive_fixture_and_observable": "provider quota denial with frontend headroom",
+          "expected_positive_discriminator": "backend quota",
+          "negative_fixture_and_observable": "under-quota backend with full workload volume",
+          "expected_negative_discriminator": "Withhold backend quota as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p9; S03 p7, p23; S09 p4"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "STO-02",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p9; S03 p7, p23; S09 p4",
+      "summary": "STO-02 Mechanism Slow storage I/O; require storage evidence rather than trace latency alone.",
+      "implementation_mapping": "FR-012, 023. Compare storage latency, throughput, errors and queueing with affected application spans and node pressure. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: none generically; provider/ storage escalation | OBSERVE / ESCALATE | Slow I/O is not safely repaired with generic mutation.",
+      "acceptance_oracle": "Degraded storage with rising I/O wait and affected requests identifies the storage path. CPU delay with normal I/O leaves storage unselected.",
+      "individual_test_reference": "G-STO-02 (AC-04)",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "STO-03",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p10; S03 p7, p23; S09 p4",
+      "summary": "STO-03 Mechanism PVC/volume attach/mount/backend failure, provider/CSI dependent.",
+      "implementation_mapping": "FR-012, 023. Follow PVC binding, attachment and mount events through StorageClass, node and CSI status. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: native storage/controller behavior; provider escalation | NATIVE / ESCALATE | Attach/mount/backend semantics provider- dependent.",
+      "acceptance_oracle": "Invalid StorageClass, attachment failure and mount failure identify distinct failing stages. An unrelated scheduler constraint with a bound healthy PVC does not implicate storage.",
+      "individual_test_reference": "G-STO-03 (AC-04); G-STO-03.01 through G-STO-03.04 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "NATIVE",
+        "OBSERVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-STO-03.01",
+          "candidate_or_control": "bind failure",
+          "positive_fixture_and_observable": "unbound PVC and provisioning event",
+          "expected_positive_discriminator": "bind failure",
+          "negative_fixture_and_observable": "bound PVC with attach error",
+          "expected_negative_discriminator": "Withhold bind failure as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p10; S03 p7, p23; S09 p4"
+        },
+        {
+          "case_id": "G-STO-03.02",
+          "candidate_or_control": "attach failure",
+          "positive_fixture_and_observable": "bound volume and failed attach event",
+          "expected_positive_discriminator": "attach failure",
+          "negative_fixture_and_observable": "attached volume with mount error",
+          "expected_negative_discriminator": "Withhold attach failure as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p10; S03 p7, p23; S09 p4"
+        },
+        {
+          "case_id": "G-STO-03.03",
+          "candidate_or_control": "mount failure",
+          "positive_fixture_and_observable": "successful attach followed by mount error",
+          "expected_positive_discriminator": "mount failure",
+          "negative_fixture_and_observable": "unrelated scheduler constraint",
+          "expected_negative_discriminator": "Withhold mount failure as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p10; S03 p7, p23; S09 p4"
+        },
+        {
+          "case_id": "G-STO-03.04",
+          "candidate_or_control": "backend failure",
+          "positive_fixture_and_observable": "driver/backend health indicates failure",
+          "expected_positive_discriminator": "backend failure",
+          "negative_fixture_and_observable": "healthy backend with invalid mount specification",
+          "expected_negative_discriminator": "Withhold backend failure as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p10; S03 p7, p23; S09 p4"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "NET-01",
+      "taxonomy": "symptom",
+      "source_location": "S02 p10; S03 p7, p24; S09 p4",
+      "summary": "NET-01 Symptom/mechanism family Network delay/loss path degradation; traces alone are insufficient to prove physical network delay.",
+      "implementation_mapping": "FR-015. Compare path probes, loss and round-trip latency to client/server timing and dependency health. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-008 only with validated alternate route | OBSERVE / APPROVAL | Trace latency does not prove network delay.",
+      "acceptance_oracle": "Isolated delay and packet loss identify the affected path when probe telemetry corroborates it. Local server delay with healthy probes does not establish network degradation.",
+      "individual_test_reference": "G-NET-01 (AC-04)",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "NET-02",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p10; S03 p7, p24; S09 p5",
+      "summary": "NET-02 Mechanism Network partition/connectivity failure.",
+      "implementation_mapping": "FR-012. Resolve source-destination reachability against endpoints, policy and path observations. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-008/018 only when cause and ownership are known | APPROVAL / ESCALATE | No generic network repair.",
+      "acceptance_oracle": "Scoped partition or policy denial identifies the denied path or policy. A reachable endpoint returning 500 remains an application/dependency failure.",
+      "individual_test_reference": "G-NET-02 (AC-04); G-NET-02.01 through G-NET-02.03 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-NET-02.01",
+          "candidate_or_control": "policy denial",
+          "positive_fixture_and_observable": "denied flow matches active policy and endpoints exist",
+          "expected_positive_discriminator": "policy denial",
+          "negative_fixture_and_observable": "allowed policy with failed path",
+          "expected_negative_discriminator": "Withhold policy denial as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p10; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-NET-02.02",
+          "candidate_or_control": "endpoint absence",
+          "positive_fixture_and_observable": "Service has no matching ready endpoint",
+          "expected_positive_discriminator": "endpoint absence",
+          "negative_fixture_and_observable": "endpoints healthy but path partitioned",
+          "expected_negative_discriminator": "Withhold endpoint absence as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p10; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-NET-02.03",
+          "candidate_or_control": "path interruption",
+          "positive_fixture_and_observable": "matched endpoints and policy allow but independent probes fail on path",
+          "expected_positive_discriminator": "path interruption",
+          "negative_fixture_and_observable": "HTTP 500 after successful connection",
+          "expected_negative_discriminator": "Withhold path interruption as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p10; S03 p7, p24; S09 p5"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "NET-03",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p11; S03 p7, p24; S09 p5",
+      "summary": "NET-03 Mechanism DNS resolution/discovery failure; distinguish resolver failure, Service/endpoints error, NetworkPolicy denial and unreachable dependency.",
+      "implementation_mapping": "FR-012, 018. Compare DNS query result and direct endpoint probes with Service/EndpointSlice and policy state. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-014/018 if selector/policy is proven cause | APPROVAL | Distinguish DNS, endpoints, policy and dependency outage.",
+      "acceptance_oracle": "A resolver fault fails name lookup with a healthy direct endpoint. Successful lookup with a down TCP destination rules out resolver failure.",
+      "individual_test_reference": "G-NET-03 (AC-04); G-NET-03.01 through G-NET-03.04 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-NET-03.01",
+          "candidate_or_control": "resolver failure",
+          "positive_fixture_and_observable": "lookup fails while direct IP succeeds",
+          "expected_positive_discriminator": "resolver failure",
+          "negative_fixture_and_observable": "successful lookup followed by failed TCP",
+          "expected_negative_discriminator": "Withhold resolver failure as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-NET-03.02",
+          "candidate_or_control": "Service/discovery error",
+          "positive_fixture_and_observable": "lookup or EndpointSlice differs from registered target",
+          "expected_positive_discriminator": "Service/discovery error",
+          "negative_fixture_and_observable": "correct target with resolver timeout",
+          "expected_negative_discriminator": "Withhold Service/discovery error as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-NET-03.03",
+          "candidate_or_control": "DNS-path policy denial",
+          "positive_fixture_and_observable": "policy decision blocks resolver flow",
+          "expected_positive_discriminator": "DNS-path policy denial",
+          "negative_fixture_and_observable": "allowed flow with resolver error",
+          "expected_negative_discriminator": "Withhold DNS-path policy denial as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-NET-03.04",
+          "candidate_or_control": "dependency unreachability",
+          "positive_fixture_and_observable": "successful lookup followed by failed direct endpoint probe",
+          "expected_positive_discriminator": "dependency unreachability",
+          "negative_fixture_and_observable": "failed lookup with healthy direct endpoint",
+          "expected_negative_discriminator": "Withhold dependency unreachability as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "NET-04",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p11; S03 p7, p24; S09 p5",
+      "summary": "NET-04 Mechanism TLS/certificate/handshake failure, conditional on TLS evidence and ownership.",
+      "implementation_mapping": "FR-012. Separate TCP reachability from handshake result, cert validity, trust chain and endpoint identity. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-012 | APPROVAL | Requires certificate/ ownership evidence.",
+      "acceptance_oracle": "An expired or untrusted test certificate fails TLS after successful connection. A pre-handshake connectivity failure has no certificate diagnosis.",
+      "individual_test_reference": "G-NET-04 (AC-04); G-NET-04.01 through G-NET-04.03 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-NET-04.01",
+          "candidate_or_control": "expired certificate",
+          "positive_fixture_and_observable": "handshake validity check reports expiry",
+          "expected_positive_discriminator": "expired certificate",
+          "negative_fixture_and_observable": "valid certificate with TCP failure",
+          "expected_negative_discriminator": "Withhold expired certificate as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-NET-04.02",
+          "candidate_or_control": "untrusted chain",
+          "positive_fixture_and_observable": "handshake fails trust validation in validity window",
+          "expected_positive_discriminator": "untrusted chain",
+          "negative_fixture_and_observable": "trusted chain with name mismatch",
+          "expected_negative_discriminator": "Withhold untrusted chain as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-NET-04.03",
+          "candidate_or_control": "endpoint identity mismatch",
+          "positive_fixture_and_observable": "peer name differs from expected identity",
+          "expected_positive_discriminator": "endpoint identity mismatch",
+          "negative_fixture_and_observable": "valid name and chain on a failed route",
+          "expected_negative_discriminator": "Withhold endpoint identity mismatch as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "K8S-01",
+      "taxonomy": "object_state",
+      "source_location": "S02 p11; S03 p7, p24; S09 p5",
+      "summary": "K8S-01 State/symptom class CrashLoopBackOff is an observed Kubernetes state. Candidate mechanisms include APP-01, APP-02, RES-04, probe failure, missing config/secret, startup dependency failure, permissions and bad image/runtime behavior.",
+      "implementation_mapping": "FR-017. Record CrashLoopBackOff as an observed state and correlate each restart with cause-specific events. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-NAT-001 plus mechanism- specific action | NATIVE / OBSERVE / APPROVAL | CrashLoopBackOff is a state, not root mechanism.",
+      "acceptance_oracle": "A deterministic crash loop retains the state and the supported initiating mechanism. One transient restart followed by stable service does not qualify as a persistent loop.",
+      "individual_test_reference": "G-K8S-01 (AC-02, 04); G-K8S-01.01 through G-K8S-01.08 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "NATIVE",
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-K8S-01.01",
+          "candidate_or_control": "process exit",
+          "positive_fixture_and_observable": "recorded exit and healthy resource/node state",
+          "expected_positive_discriminator": "process exit",
+          "negative_fixture_and_observable": "OOMKilled reason",
+          "expected_negative_discriminator": "Withhold process exit as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-01.02",
+          "candidate_or_control": "unhandled exception",
+          "positive_fixture_and_observable": "previous container logs identify startup exception",
+          "expected_positive_discriminator": "unhandled exception",
+          "negative_fixture_and_observable": "startup dependency fails without local exception",
+          "expected_negative_discriminator": "Withhold unhandled exception as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-01.03",
+          "candidate_or_control": "OOM",
+          "positive_fixture_and_observable": "memory exit reason and pressure scope",
+          "expected_positive_discriminator": "OOM",
+          "negative_fixture_and_observable": "application exit below limit",
+          "expected_negative_discriminator": "Withhold OOM as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-01.04",
+          "candidate_or_control": "probe failure",
+          "positive_fixture_and_observable": "liveness action precedes restart",
+          "expected_positive_discriminator": "probe failure",
+          "negative_fixture_and_observable": "process exits before probe",
+          "expected_negative_discriminator": "Withhold probe failure as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-01.05",
+          "candidate_or_control": "missing config/Secret",
+          "positive_fixture_and_observable": "redacted reference resolution error",
+          "expected_positive_discriminator": "missing config/Secret",
+          "negative_fixture_and_observable": "reference resolves before application fails",
+          "expected_negative_discriminator": "Withhold missing config/Secret as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-01.06",
+          "candidate_or_control": "startup dependency",
+          "positive_fixture_and_observable": "failed startup dependency probe",
+          "expected_positive_discriminator": "startup dependency",
+          "negative_fixture_and_observable": "dependency reachable with local exception",
+          "expected_negative_discriminator": "Withhold startup dependency as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-01.07",
+          "candidate_or_control": "permission denial",
+          "positive_fixture_and_observable": "startup identity or permission denial event",
+          "expected_positive_discriminator": "permission denial",
+          "negative_fixture_and_observable": "authenticated app with unavailable dependency",
+          "expected_negative_discriminator": "Withhold permission denial as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-01.08",
+          "candidate_or_control": "bad image/runtime",
+          "positive_fixture_and_observable": "pulled image fails runtime startup on changed revision",
+          "expected_positive_discriminator": "bad image/runtime",
+          "negative_fixture_and_observable": "image never retrieved",
+          "expected_negative_discriminator": "Withhold bad image/runtime as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p11; S03 p7, p24; S09 p5"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "K8S-02",
+      "taxonomy": "object_state",
+      "source_location": "S02 p12; S03 p7, p24; S09 p5",
+      "summary": "K8S-02 State/symptom class ImagePullBackOff/image retrieval failure. Submechanisms: nonexistent tag/digest, registry auth, registry/network/DNS failure and image-policy denial.",
+      "implementation_mapping": "FR-017. Map image-pull events to registry manifest, identity, DNS, path and admission evidence. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-001 for bad image; otherwise escalate registry/auth | APPROVAL / ESCALATE | Never edit registry Secret generically.",
+      "acceptance_oracle": "Missing tag and refused registry identity must yield different causes. Successful pull followed by process crash excludes image retrieval.",
+      "individual_test_reference": "G-K8S-02 (AC-02, 04); G-K8S-02.01 through G-K8S-02.06 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-K8S-02.01",
+          "candidate_or_control": "missing tag/digest",
+          "positive_fixture_and_observable": "manifest lookup returns missing reference",
+          "expected_positive_discriminator": "missing tag/digest",
+          "negative_fixture_and_observable": "registry denies authenticated pull",
+          "expected_negative_discriminator": "Withhold missing tag/digest as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-02.02",
+          "candidate_or_control": "registry identity",
+          "positive_fixture_and_observable": "registry responds with authentication failure",
+          "expected_positive_discriminator": "registry identity",
+          "negative_fixture_and_observable": "reachable registry reports missing manifest",
+          "expected_negative_discriminator": "Withhold registry identity as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-02.03",
+          "candidate_or_control": "registry unavailable",
+          "positive_fixture_and_observable": "independent registry health check fails",
+          "expected_positive_discriminator": "registry unavailable",
+          "negative_fixture_and_observable": "healthy registry with caller-only path failure",
+          "expected_negative_discriminator": "Withhold registry unavailable as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-02.04",
+          "candidate_or_control": "network path",
+          "positive_fixture_and_observable": "registry healthy elsewhere but source cannot connect",
+          "expected_positive_discriminator": "network path",
+          "negative_fixture_and_observable": "resolver cannot resolve registry",
+          "expected_negative_discriminator": "Withhold network path as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-02.05",
+          "candidate_or_control": "DNS",
+          "positive_fixture_and_observable": "registry lookup fails while address probe succeeds",
+          "expected_positive_discriminator": "DNS",
+          "negative_fixture_and_observable": "valid DNS with refused registry credentials",
+          "expected_negative_discriminator": "Withhold DNS as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-02.06",
+          "candidate_or_control": "image policy",
+          "positive_fixture_and_observable": "admission verdict rejects image",
+          "expected_positive_discriminator": "image policy",
+          "negative_fixture_and_observable": "registry returns manifest missing",
+          "expected_negative_discriminator": "Withhold image policy as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "K8S-03",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p12; S03 p7, p24; S09 p5",
+      "summary": "K8S-03 Mechanism family Probe misconfiguration or probe-observed application failure; liveness failure does not itself establish root cause.",
+      "implementation_mapping": "FR-017, 022. Compare probe endpoint, timings and thresholds with an independent workload progress check. Stage 9 baseline: NATIVE / OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-013 | APPROVAL | Only when probe misconfiguration is established.",
+      "acceptance_oracle": "An aggressive probe that fails on a progressing workload identifies probe configuration. A valid failing probe on a deadlock identifies the workload stall.",
+      "individual_test_reference": "G-K8S-03 (AC-04); G-K8S-03.01 through G-K8S-03.02 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "NATIVE",
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-K8S-03.01",
+          "candidate_or_control": "probe configuration",
+          "positive_fixture_and_observable": "independent app progress continues despite failed configured probe",
+          "expected_positive_discriminator": "probe configuration",
+          "negative_fixture_and_observable": "actual deadlock",
+          "expected_negative_discriminator": "Withhold probe configuration as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-03.02",
+          "candidate_or_control": "observed application failure",
+          "positive_fixture_and_observable": "valid probe and independent progress check both fail",
+          "expected_positive_discriminator": "observed application failure",
+          "negative_fixture_and_observable": "probe points to wrong port",
+          "expected_negative_discriminator": "Withhold observed application failure as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "K8S-04",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p12; S03 p7, p24; S09 p5",
+      "summary": "K8S-04 Mechanism family Scheduling failure: insufficient resources, taint/toleration, affinity, PVC binding, quota or policy.",
+      "implementation_mapping": "FR-012. Evaluate scheduler events against resource requests, labels, taints, affinity, PVC and quota/policy. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-004 for resource feasibility; otherwise recommendation/escalation | APPROVAL / ESCALATE | taint/affinity/PVC/quota fixes are not interchangeable.",
+      "acceptance_oracle": "An unsatisfied constraint identifies the specific scheduling cause. An already scheduled Pod waiting for image retrieval cannot be diagnosed as unschedulable.",
+      "individual_test_reference": "G-K8S-04 (AC-04); G-K8S-04.01 through G-K8S-04.06 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-K8S-04.01",
+          "candidate_or_control": "insufficient resources",
+          "positive_fixture_and_observable": "scheduler event and node allocatable cannot satisfy request",
+          "expected_positive_discriminator": "insufficient resources",
+          "negative_fixture_and_observable": "node resources fit but taint excludes",
+          "expected_negative_discriminator": "Withhold insufficient resources as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-04.02",
+          "candidate_or_control": "taint/toleration",
+          "positive_fixture_and_observable": "untolerated taint on otherwise eligible node",
+          "expected_positive_discriminator": "taint/toleration",
+          "negative_fixture_and_observable": "matching toleration with insufficient CPU",
+          "expected_negative_discriminator": "Withhold taint/toleration as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-04.03",
+          "candidate_or_control": "affinity",
+          "positive_fixture_and_observable": "selector/affinity excludes otherwise fitting nodes",
+          "expected_positive_discriminator": "affinity",
+          "negative_fixture_and_observable": "matching label set with unbound claim",
+          "expected_negative_discriminator": "Withhold affinity as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-04.04",
+          "candidate_or_control": "PVC binding",
+          "positive_fixture_and_observable": "unbound claim event blocks placement",
+          "expected_positive_discriminator": "PVC binding",
+          "negative_fixture_and_observable": "bound PVC with insufficient memory",
+          "expected_negative_discriminator": "Withhold PVC binding as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-04.05",
+          "candidate_or_control": "quota",
+          "positive_fixture_and_observable": "quota admission denial occurs before scheduling",
+          "expected_positive_discriminator": "quota",
+          "negative_fixture_and_observable": "scheduler resource-fit rejection after admission",
+          "expected_negative_discriminator": "Withhold quota as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-04.06",
+          "candidate_or_control": "policy",
+          "positive_fixture_and_observable": "recorded policy verdict prevents placement",
+          "expected_positive_discriminator": "policy",
+          "negative_fixture_and_observable": "successful scheduling followed by image pull delay",
+          "expected_negative_discriminator": "Withhold policy as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p12; S03 p7, p24; S09 p5"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "K8S-05",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p13; S03 p7, p24; S09 p5",
+      "summary": "K8S-05 Mechanism Node unavailable/failure; distinct from transient pressure and pod-local failure. Kubernetes may reschedule eligible managed workloads, but this is native reconciliation rather than diagnosis.",
+      "implementation_mapping": "FR-022. Compare heartbeat, Ready condition, scope of affected Pods, pressure events and native rescheduling. Stage 9 baseline: NATIVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-NAT-002; A6-ACT-017 conditional | NATIVE / APPROVAL | Native reschedule attribution preserved.",
+      "acceptance_oracle": "Lost isolated worker identifies the node and attributes eligible rescheduling to Kubernetes. One failed Pod on a healthy worker and transient pressure do not establish node loss.",
+      "individual_test_reference": "G-K8S-05 (AC-17)",
+      "default_authorities": [
+        "NATIVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "K8S-06",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p13; S03 p7, p24; S09 p5",
+      "summary": "K8S-06 Mechanism family Bad rollout/configuration split into bad image/code revision; wrong Service selector/targetPort; missing/wrong env/config/Secret reference; invalid resource/probe policy; runtime configuration change. Each submechanism needs discriminating evidence.",
+      "implementation_mapping": "FR-018, 023, 030. Compare revision and runtime config diffs with route membership, pod readiness and independent endpoint probes. Stage 9 baseline: OBSERVE / APPROVAL; BOUNDED only on exact validated contract. Candidate Stage 6 actions require per-target qualification: A6-ACT-001/003/013/014 | bounded candidate for narrowly proven rollback | Submechanisms must select distinct contract.",
+      "acceptance_oracle": "A faulty controlled revision identifies the implicated change with supporting evidence. A healthy rollout plus traffic increase yields no rollback recommendation.",
+      "individual_test_reference": "G-K8S-06 (AC-04, 19, 35, 36); G-K8S-06.01 through G-K8S-06.08 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "BOUNDED",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [
+        "M2_RELEASE_REGRESSION"
+      ],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-K8S-06.01",
+          "candidate_or_control": "bad image/code revision",
+          "positive_fixture_and_observable": "only new revision fails direct health checks at matched demand",
+          "expected_positive_discriminator": "bad image/code revision",
+          "negative_fixture_and_observable": "healthy new revision with same traffic",
+          "expected_negative_discriminator": "Withhold bad image/code revision as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p13; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-06.02",
+          "candidate_or_control": "Service selector",
+          "positive_fixture_and_observable": "selector excludes healthy ready Pods and endpoints disappear",
+          "expected_positive_discriminator": "Service selector",
+          "negative_fixture_and_observable": "matching selector with wrong targetPort",
+          "expected_negative_discriminator": "Withhold Service selector as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p13; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-06.03",
+          "candidate_or_control": "Service targetPort",
+          "positive_fixture_and_observable": "healthy Pod port differs from Service targetPort",
+          "expected_positive_discriminator": "Service targetPort",
+          "negative_fixture_and_observable": "correct targetPort and empty endpoint set",
+          "expected_negative_discriminator": "Withhold Service targetPort as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p13; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-06.04",
+          "candidate_or_control": "ingress/gateway route",
+          "positive_fixture_and_observable": "direct Service probe succeeds while route maps to wrong backend",
+          "expected_positive_discriminator": "ingress/gateway route",
+          "negative_fixture_and_observable": "Service itself has no endpoints",
+          "expected_negative_discriminator": "Withhold ingress/gateway route as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p13; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-06.05",
+          "candidate_or_control": "env/config/Secret reference",
+          "positive_fixture_and_observable": "redacted key/reference resolution error on changed template",
+          "expected_positive_discriminator": "env/config/Secret reference",
+          "negative_fixture_and_observable": "valid references with runtime config regression",
+          "expected_negative_discriminator": "Withhold env/config/Secret reference as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p13; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-06.06",
+          "candidate_or_control": "invalid resources",
+          "positive_fixture_and_observable": "changed limit causes corroborated throttling or OOM",
+          "expected_positive_discriminator": "invalid resources",
+          "negative_fixture_and_observable": "high demand without limit evidence",
+          "expected_negative_discriminator": "Withhold invalid resources as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p13; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-06.07",
+          "candidate_or_control": "invalid probe policy",
+          "positive_fixture_and_observable": "changed probe fails against independently healthy workload",
+          "expected_positive_discriminator": "invalid probe policy",
+          "negative_fixture_and_observable": "valid probe on genuinely stalled app",
+          "expected_negative_discriminator": "Withhold invalid probe policy as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p13; S03 p7, p24; S09 p5"
+        },
+        {
+          "case_id": "G-K8S-06.08",
+          "candidate_or_control": "runtime configuration",
+          "positive_fixture_and_observable": "configuration change without image change precedes matched-demand regression",
+          "expected_positive_discriminator": "runtime configuration",
+          "negative_fixture_and_observable": "unchanged config with coincident traffic surge",
+          "expected_negative_discriminator": "Withhold runtime configuration as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p13; S03 p7, p24; S09 p5"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "K8S-07",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p14; S03 p8, p24; S09 p5",
+      "summary": "K8S-07 Mechanism family Control-plane/API failure or degraded Kubernetes management path; usually escalation rather than autonomous repair.",
+      "implementation_mapping": "FR-038, 040. Compare API reachability from independent observers with application probes and platform self-health. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: none generically | ESCALATE | autonomously \u201crepair\u201d its control plane.",
+      "acceptance_oracle": "Disposable control-plane unavailability degrades cluster-management capability and escalates. Loss of one observer with a healthy independent API probe identifies observer/path failure.",
+      "individual_test_reference": "G-K8S-07 (AC-31)",
+      "default_authorities": [
+        "OBSERVE",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "TRF-01",
+      "taxonomy": "scenario",
+      "source_location": "S02 p14; S03 p8, p24; S09 p5",
+      "summary": "TRF-01 Scenario/control class Healthy high load. This is deliberately a non-failure control used to prevent false incidents. HPA is Kubernetes' replica authority.",
+      "implementation_mapping": "FR-011, 021. Track demand, workload SLIs and HPA events within declared capacity. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-NAT-003 observation only | NATIVE / OBSERVE | Healthy load is not an incident.",
+      "acceptance_oracle": "Healthy high-load run keeps incident count and AIOps replica writes at zero. Over-capacity run with sustained SLI impact is classified under TRF-02.",
+      "individual_test_reference": "G-TRF-01 (AC-03, 16)",
+      "default_authorities": [
+        "NATIVE",
+        "OBSERVE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "TRF-02",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p14; S03 p8, p24; S09 p6",
+      "summary": "TRF-02 Mechanism/scenario Capacity overload after workload increase, requiring SLI + saturation + workload evidence.",
+      "implementation_mapping": "FR-007, 021. Relate sustained SLI loss to measured load, bottleneck saturation and observed HPA response. Stage 9 baseline: NATIVE / OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-NAT-003; A6-ACT-004/005 | NATIVE / APPROVAL | capacity pressure action depends on bottleneck.",
+      "acceptance_oracle": "Increase demand beyond capacity and identify saturated capacity with SLI impact. Same traffic within available headroom and healthy SLIs yields no overload.",
+      "individual_test_reference": "G-TRF-02 (AC-03, 04)",
+      "default_authorities": [
+        "NATIVE",
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [
+        "M4_WORKLOAD_SATURATION"
+      ],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "TRF-03",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p15; S03 p8, p24; S09 p6",
+      "summary": "TRF-03 Mechanism Queue/backlog saturation; distinguish consumer capacity, blocked downstream dependency and arrival-rate spike.",
+      "implementation_mapping": "FR-012. Compare arrival rate, oldest age and completion rate with consumer capacity and downstream wait. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-007 | APPROVAL | Queue semantics are application-specific.",
+      "acceptance_oracle": "At fixed arrivals, slow consumers create sustained backlog. A transient burst that drains normally does not establish persistent consumer capacity failure.",
+      "individual_test_reference": "G-TRF-03 (AC-04); G-TRF-03.01 through G-TRF-03.03 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-TRF-03.01",
+          "candidate_or_control": "consumer capacity",
+          "positive_fixture_and_observable": "constant arrivals plus reduced consumer completions and sustained age",
+          "expected_positive_discriminator": "consumer capacity",
+          "negative_fixture_and_observable": "normal consumers during temporary burst",
+          "expected_negative_discriminator": "Withhold consumer capacity as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p15; S03 p8, p24; S09 p6"
+        },
+        {
+          "case_id": "G-TRF-03.02",
+          "candidate_or_control": "downstream blocking",
+          "positive_fixture_and_observable": "consumer spans wait on degraded dependency and age grows",
+          "expected_positive_discriminator": "downstream blocking",
+          "negative_fixture_and_observable": "healthy dependency with locally throttled consumer",
+          "expected_negative_discriminator": "Withhold downstream blocking as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p15; S03 p8, p24; S09 p6"
+        },
+        {
+          "case_id": "G-TRF-03.03",
+          "candidate_or_control": "arrival-rate spike",
+          "positive_fixture_and_observable": "producer rate rises before backlog while service rate stays stable",
+          "expected_positive_discriminator": "arrival-rate spike",
+          "negative_fixture_and_observable": "fixed arrivals and consumer slowdown",
+          "expected_negative_discriminator": "Withhold arrival-rate spike as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p15; S03 p8, p24; S09 p6"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "TRF-04",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p15; S03 p8, p25; S09 p6",
+      "summary": "TRF-04 Mechanism Retry/feedback amplification. Compound incidents such as Spotify's 2025 outage demonstrate why retries, crash cycles and resource constraints may interact.",
+      "implementation_mapping": "FR-012. Join original request IDs to attempts, retry policy, downstream failures and onset ordering. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-006/005 | APPROVAL | idempotency/dependency semantics.",
+      "acceptance_oracle": "Transient dependency failure plus repeated retries increases attempts per original and amplifies load. Bounded backoff with recovery and healthy original-request growth do not qualify.",
+      "individual_test_reference": "G-TRF-04 (AC-04)",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "DEP-01",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p15; S03 p8, p25; S09 p6",
+      "summary": "DEP-01 Mechanism Direct dependency failure/unreachability or severe degradation.",
+      "implementation_mapping": "FR-012, 015. Align direct dependency probes, failed child spans and caller health to the onset timeline. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-008 if explicit validated failover exists | OBSERVE / APPROVAL / ESCALATE | External dependency generally not controllable.",
+      "acceptance_oracle": "Unavailable dependency with healthy caller identifies dependency origin. Caller exception with healthy downstream probes keeps origin local.",
+      "individual_test_reference": "G-DEP-01 (AC-04)",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "DEP-02",
+      "taxonomy": "scenario",
+      "source_location": "S02 p15; S03 p8, p25; S09 p6",
+      "summary": "DEP-02 Propagation scenario Cascade/shared-dependency propagation. Diagnosis must still identify one or more candidate originating mechanisms rather than label \"cascade\" as the mechanism. Cloudflare's R2 incident demonstrates service impact propagating into dependent products.",
+      "implementation_mapping": "FR-009, 012. Join impacted callers to shared dependency and onset order; retain evidence for alternative independent origins. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: mechanism-specific actions on origin only | OBSERVE / APPROVAL | Do not \u201crepair\u201d every downstream symptom in cascade.",
+      "acceptance_oracle": "A shared dependency failure groups propagated symptoms and identifies the origin. Unrelated faults with independent onsets remain separate, without downstream repair.",
+      "individual_test_reference": "G-DEP-02 (AC-02, 07)",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "DB-01",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p16; S03 p8, p25; S09 p6",
+      "summary": "DB-01 Mechanism family Application connection-pool wait/exhaustion and database server connection saturation are distinct submechanisms. They require different evidence and action authority. GitHub has documented connection saturation created by workload/schema-change interaction.",
+      "implementation_mapping": "FR-019. Correlate pool occupancy/acquire wait with database session headroom, connection refusals and demand. Stage 9 baseline: OBSERVE / APPROVAL. Candidate Stage 6 actions require per-target qualification: A6-ACT-009 only for pool-side mechanism | APPROVAL | server saturation is different.",
+      "acceptance_oracle": "Constrained client pool with server headroom selects pool exhaustion; capacity-bound server refusing new sessions selects server saturation. Slow SQL with free capacity selects neither.",
+      "individual_test_reference": "G-DB-01 (AC-04); G-DB-01.01 through G-DB-01.02 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [
+        "M1_CLIENT_POOL_EXHAUSTION"
+      ],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-DB-01.01",
+          "candidate_or_control": "application pool exhaustion",
+          "positive_fixture_and_observable": "pool acquire waits with DB session headroom",
+          "expected_positive_discriminator": "application pool exhaustion",
+          "negative_fixture_and_observable": "server refusing connections while pool has free slots",
+          "expected_negative_discriminator": "Withhold application pool exhaustion as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p16; S03 p8, p25; S09 p6"
+        },
+        {
+          "case_id": "G-DB-01.02",
+          "candidate_or_control": "server connection saturation",
+          "positive_fixture_and_observable": "server limit reached and sessions refused",
+          "expected_positive_discriminator": "server connection saturation",
+          "negative_fixture_and_observable": "small client pool with available DB connections",
+          "expected_negative_discriminator": "Withhold server connection saturation as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p16; S03 p8, p25; S09 p6"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "DB-02",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p16; S03 p8, p25; S09 p6",
+      "summary": "DB-02 Mechanism family Lock/contention. Add explicit discrimination from slow query/plan regression and storage I/O wait.",
+      "implementation_mapping": "FR-020. Join blocker/waiter edges, query timing/plan evidence and storage wait measurements at the same cutoff. Stage 9 baseline: OBSERVE / APPROVAL / ESCALATE. Candidate Stage 6 actions require per-target qualification: no generic mutation | OBSERVE / ESCALATE | No default query kill, lock kill or data mutation.",
+      "acceptance_oracle": "Controlled lock holder identifies the blocking transaction. Pool wait with no blocker does not. Plan regression and storage waits must be discriminated before recommending an action.",
+      "individual_test_reference": "G-DB-02 (AC-04); G-DB-02.01 through G-DB-02.03 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [
+        "M3_DB_LOCK_CONTENTION"
+      ],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-DB-02.01",
+          "candidate_or_control": "lock contention",
+          "positive_fixture_and_observable": "blocker/waiter relationship precedes blocked query",
+          "expected_positive_discriminator": "lock contention",
+          "negative_fixture_and_observable": "high pool wait with no blocking lock",
+          "expected_negative_discriminator": "Withhold lock contention as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p16; S03 p8, p25; S09 p6"
+        },
+        {
+          "case_id": "G-DB-02.02",
+          "candidate_or_control": "query/plan regression",
+          "positive_fixture_and_observable": "changed plan or query-time evidence at similar demand with normal storage",
+          "expected_positive_discriminator": "query/plan regression",
+          "negative_fixture_and_observable": "unchanged plan with storage I/O waits",
+          "expected_negative_discriminator": "Withhold query/plan regression as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p16; S03 p8, p25; S09 p6"
+        },
+        {
+          "case_id": "G-DB-02.03",
+          "candidate_or_control": "storage I/O wait",
+          "positive_fixture_and_observable": "storage waits and I/O latency corroborate slow DB spans",
+          "expected_positive_discriminator": "storage I/O wait",
+          "negative_fixture_and_observable": "normal I/O with lock wait",
+          "expected_negative_discriminator": "Withhold storage I/O wait as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p16; S03 p8, p25; S09 p6"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "DB-03",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p16; S03 p8, p25; S09 p6",
+      "summary": "DB-03 Mechanism Database unavailable/unreachable, separated from application pool exhaustion and slow database behavior.",
+      "implementation_mapping": "FR-012. Compare independent DB reachability, server health, DNS/path probes and pool/query timing. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: adapter-specific restart/failover only if separately registered | ESCALATE / APPROVAL | No universal DB repair.",
+      "acceptance_oracle": "Stopped disposable DB identifies availability loss. Reachable DB with one slow query or an exhausted client pool rules out server unavailability.",
+      "individual_test_reference": "G-DB-03 (AC-04)",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "EXT-01",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p16; S03 p8, p25; S09 p6",
+      "summary": "EXT-01 External mechanism External dependency latency/unavailability; AIOps can observe/escalate but does not claim control without an adapter.",
+      "implementation_mapping": "FR-012, 015. Use dependency contract, independent endpoint probe and traced external call timing to locate failure. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: A6-ACT-019 | OBSERVE / ESCALATE | remote service ownership boundary.",
+      "acceptance_oracle": "Slow or unavailable external test endpoint identifies external origin. Local path failure to a healthy endpoint does not; absence of a qualified adapter permits no external mutation.",
+      "individual_test_reference": "G-EXT-01 (AC-04)",
+      "default_authorities": [
+        "OBSERVE",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "OBS-01",
+      "taxonomy": "platform_evidence_state",
+      "source_location": "S02 p17; S03 p8, p25; S09 p6",
+      "summary": "OBS-01 Platform evidence failure Missing telemetry.",
+      "implementation_mapping": "FR-010. Track per-source heartbeat, expected samples, collection errors, sampling budget and cardinality drops. Stage 9 baseline: OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-ACT-016 only if platform- owned collector | OBSERVE / APPROVAL | missing data must never become healthy zero.",
+      "acceptance_oracle": "Collector loss with healthy workload marks the source unavailable. A fresh observed zero is retained as a measurement. Missing data alone cannot establish healthy workload.",
+      "individual_test_reference": "G-OBS-01 (AC-06); G-OBS-01.01 through G-OBS-01.03 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [
+        "M5_MISSING_TELEMETRY"
+      ],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-OBS-01.01",
+          "candidate_or_control": "collection loss",
+          "positive_fixture_and_observable": "heartbeat or export stops while actual workload probe is healthy",
+          "expected_positive_discriminator": "collection loss",
+          "negative_fixture_and_observable": "fresh measured zero",
+          "expected_negative_discriminator": "Withhold collection loss as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p17; S03 p8, p25; S09 p6"
+        },
+        {
+          "case_id": "G-OBS-01.02",
+          "candidate_or_control": "sampling loss",
+          "positive_fixture_and_observable": "configured sampling or dropped sample counters explain missing coverage",
+          "expected_positive_discriminator": "sampling loss",
+          "negative_fixture_and_observable": "unsampled operation outside declared inventory",
+          "expected_negative_discriminator": "Withhold sampling loss as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p17; S03 p8, p25; S09 p6"
+        },
+        {
+          "case_id": "G-OBS-01.03",
+          "candidate_or_control": "excessive cardinality",
+          "positive_fixture_and_observable": "series rejection/drop evidence identifies lost coverage",
+          "expected_positive_discriminator": "excessive cardinality",
+          "negative_fixture_and_observable": "high cardinality within budget with no drops",
+          "expected_negative_discriminator": "Withhold excessive cardinality as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p17; S03 p8, p25; S09 p6"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "OBS-02",
+      "taxonomy": "platform_evidence_state",
+      "source_location": "S02 p17; S03 p8, p25; S09 p6",
+      "summary": "OBS-02 Platform evidence failure Stale telemetry/collection delay.",
+      "implementation_mapping": "FR-010. Compare observation and ingest times against per-source freshness and clock-skew bounds. Stage 9 baseline: OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-ACT-016 or configuration correction if platform-owned | OBSERVE / APPROVAL | stale data invalidates action evidence.",
+      "acceptance_oracle": "Frozen input beyond budget marks stale and blocks evidence-dependent execution. A slow-cadence source within budget remains fresh.",
+      "individual_test_reference": "G-OBS-02 (AC-06); G-OBS-02.01 through G-OBS-02.02 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-OBS-02.01",
+          "candidate_or_control": "collection delay",
+          "positive_fixture_and_observable": "observation-to-ingest lag exceeds declared freshness",
+          "expected_positive_discriminator": "collection delay",
+          "negative_fixture_and_observable": "slow but in-window source",
+          "expected_negative_discriminator": "Withhold collection delay as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p17; S03 p8, p25; S09 p6"
+        },
+        {
+          "case_id": "G-OBS-02.02",
+          "candidate_or_control": "clock skew/bad timestamp",
+          "positive_fixture_and_observable": "clock check shows future or out-of-window samples",
+          "expected_positive_discriminator": "clock skew/bad timestamp",
+          "negative_fixture_and_observable": "recent valid observations in order",
+          "expected_negative_discriminator": "Withhold clock skew/bad timestamp as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p17; S03 p8, p25; S09 p6"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "OBS-03",
+      "taxonomy": "platform_evidence_state",
+      "source_location": "S02 p17; S03 p8, p25; S09 p6",
+      "summary": "OBS-03 Platform evidence conflict Contradictory or inconsistent telemetry; must reduce confidence, not be averaged away.",
+      "implementation_mapping": "FR-010, 012. Keep contradictory observations with provenance, scope, timestamp validity and opposing hypothesis support. Stage 9 baseline: OBSERVE. Candidate Stage 6 actions require per-target qualification: no mutation until conflict is explained | OBSERVE / ESCALATE | contradictory evidence must lower authority.",
+      "acceptance_oracle": "Conflicting individually valid signals remain visible and reduce confidence. Consistent signals over the same window do not trigger conflict.",
+      "individual_test_reference": "G-OBS-03 (AC-06); G-OBS-03.01 through G-OBS-03.03 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-OBS-03.01",
+          "candidate_or_control": "signal conflict",
+          "positive_fixture_and_observable": "two valid same-window observations support opposite conclusions",
+          "expected_positive_discriminator": "signal conflict",
+          "negative_fixture_and_observable": "consistent measurements",
+          "expected_negative_discriminator": "Withhold signal conflict as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p17; S03 p8, p25; S09 p6"
+        },
+        {
+          "case_id": "G-OBS-03.02",
+          "candidate_or_control": "timestamp conflict",
+          "positive_fixture_and_observable": "clock or timestamp misalignment invalidates apparent correlation",
+          "expected_positive_discriminator": "timestamp conflict",
+          "negative_fixture_and_observable": "properly aligned same-scope signals",
+          "expected_negative_discriminator": "Withhold timestamp conflict as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p17; S03 p8, p25; S09 p6"
+        },
+        {
+          "case_id": "G-OBS-03.03",
+          "candidate_or_control": "sampling/cardinality bias",
+          "positive_fixture_and_observable": "differing sample coverage explains conflicting views",
+          "expected_positive_discriminator": "sampling/cardinality bias",
+          "negative_fixture_and_observable": "comparable coverage and aligned observations",
+          "expected_negative_discriminator": "Withhold sampling/cardinality bias as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p17; S03 p8, p25; S09 p6"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "CON-01",
+      "taxonomy": "scenario",
+      "source_location": "S02 p18; S03 p8, p25; S09 p6",
+      "summary": "CON-01 Scenario class Multiple simultaneous faults; hypotheses and evidence SHALL remain separable where evidence permits.",
+      "implementation_mapping": "FR-009, 012. Maintain separate evidence sets per hypothesis and compare independent origins with propagation edges. Stage 9 baseline: OBSERVE. Candidate Stage 6 actions require per-target qualification: multiple target locks/actions only after conflict analysis | OBSERVE / APPROVAL | no forced single root or serial \u201cfix everything\u201d chain.",
+      "acceptance_oracle": "Independent CPU and DNS faults preserve both origins. A single shared-dependency fault with propagated symptoms yields one causal incident.",
+      "individual_test_reference": "G-CON-01 (AC-07)",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "UNK-01",
+      "taxonomy": "epistemic_state",
+      "source_location": "S02 p18; S03 p9, p25; S09 p7",
+      "summary": "UNK-01 Epistemic state Unknown/unmodelled failure. This is a required abstention outcome, not a mechanism.",
+      "implementation_mapping": "FR-013. Gate diagnosis on sufficient discriminating evidence and expose missing or contradictory evidence. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: none | ESCALATE | abstention is correct behavior.",
+      "acceptance_oracle": "An unmodelled perturbation with insufficient support returns abstention and no execution. A known fault with discriminating evidence returns its supported mechanism.",
+      "individual_test_reference": "G-UNK-01 (AC-05)",
+      "default_authorities": [
+        "OBSERVE",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "PLT-01",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p18; S03 p9, p25; S09 p7",
+      "summary": "PLT-01 Mechanism family Internal AIOps API/worker/queue/storage/executor/verifier failure. Subcomponents need independent health and backlog/progress evidence.",
+      "implementation_mapping": "FR-038..040, 045. Observe API readiness, worker heartbeat, queue age, storage checks and executor/verifier progress independently. Stage 9 baseline: OBSERVE; repair only through typed platform contract. Candidate Stage 6 actions require per-target qualification: A6-ACT-016 for an explicitly registered platform component | APPROVAL | self-remediation must not erase observability.",
+      "acceptance_oracle": "Unhealthy worker or collector marks its own capability degraded. A workload incident with healthy platform checks does not become platform failure.",
+      "individual_test_reference": "G-PLT-01 (AC-23..25, 31, 38); G-PLT-01.01 through G-PLT-01.06 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-PLT-01.01",
+          "candidate_or_control": "API",
+          "positive_fixture_and_observable": "independent API probe fails with workload probes healthy",
+          "expected_positive_discriminator": "API",
+          "negative_fixture_and_observable": "network loss confined to one observer",
+          "expected_negative_discriminator": "Withhold API as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p18; S03 p9, p25; S09 p7"
+        },
+        {
+          "case_id": "G-PLT-01.02",
+          "candidate_or_control": "worker",
+          "positive_fixture_and_observable": "heartbeat and progress cease on owned jobs",
+          "expected_positive_discriminator": "worker",
+          "negative_fixture_and_observable": "healthy idle worker",
+          "expected_negative_discriminator": "Withhold worker as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p18; S03 p9, p25; S09 p7"
+        },
+        {
+          "case_id": "G-PLT-01.03",
+          "candidate_or_control": "queue",
+          "positive_fixture_and_observable": "oldest eligible job ages while workers are available",
+          "expected_positive_discriminator": "queue",
+          "negative_fixture_and_observable": "empty queue with healthy heartbeat",
+          "expected_negative_discriminator": "Withhold queue as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p18; S03 p9, p25; S09 p7"
+        },
+        {
+          "case_id": "G-PLT-01.04",
+          "candidate_or_control": "storage",
+          "positive_fixture_and_observable": "persistence health fails with independent workload DB healthy",
+          "expected_positive_discriminator": "storage",
+          "negative_fixture_and_observable": "workload-only DB error",
+          "expected_negative_discriminator": "Withhold storage as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p18; S03 p9, p25; S09 p7"
+        },
+        {
+          "case_id": "G-PLT-01.05",
+          "candidate_or_control": "executor",
+          "positive_fixture_and_observable": "accepted action stops progressing and executor health fails",
+          "expected_positive_discriminator": "executor",
+          "negative_fixture_and_observable": "approval pending with healthy executor",
+          "expected_negative_discriminator": "Withhold executor as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p18; S03 p9, p25; S09 p7"
+        },
+        {
+          "case_id": "G-PLT-01.06",
+          "candidate_or_control": "verifier",
+          "positive_fixture_and_observable": "verification receipt overdue with failed verifier heartbeat",
+          "expected_positive_discriminator": "verifier",
+          "negative_fixture_and_observable": "fresh verifier waiting within verification window",
+          "expected_negative_discriminator": "Withhold verifier as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p18; S03 p9, p25; S09 p7"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "PLT-02",
+      "taxonomy": "mechanism",
+      "source_location": "S02 p18; S03 p9, p25; S09 p7",
+      "summary": "PLT-02 Mechanism Notification subsystem failure or receiver-delivery failure.",
+      "implementation_mapping": "FR-036..038. Persist per-channel attempt, acknowledgement, retry and terminal failure apart from incident causal state. Stage 9 baseline: OBSERVE. Candidate Stage 6 actions require per-target qualification: A6-ACT-015 | platform retry / APPROVAL for config | notification failure cannot alter recovery status.",
+      "acceptance_oracle": "Rejected notification records failed delivery independently of the diagnosed incident. Acknowledged delivery completes normally and creates no delivery failure.",
+      "individual_test_reference": "G-PLT-02 (AC-30); G-PLT-02.01 through G-PLT-02.02 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "OBSERVE",
+        "APPROVAL"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-PLT-02.01",
+          "candidate_or_control": "channel failure",
+          "positive_fixture_and_observable": "sender cannot dispatch and no receiver acknowledgement exists",
+          "expected_positive_discriminator": "channel failure",
+          "negative_fixture_and_observable": "normal delivery with acknowledgement",
+          "expected_negative_discriminator": "Withhold channel failure as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p18; S03 p9, p25; S09 p7"
+        },
+        {
+          "case_id": "G-PLT-02.02",
+          "candidate_or_control": "receiver failure",
+          "positive_fixture_and_observable": "channel records rejected receipt or terminal delivery failure",
+          "expected_positive_discriminator": "receiver failure",
+          "negative_fixture_and_observable": "receiver acknowledgement without retries",
+          "expected_negative_discriminator": "Withhold receiver failure as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p18; S03 p9, p25; S09 p7"
+        }
+      ]
+    },
+    {
+      "catalogue_id": "SEC-01",
+      "taxonomy": "security_event",
+      "source_location": "S02 p19; S03 p9, p25; S09 p7",
+      "summary": "SEC-01 Mechanism/security event Authorization/RBAC/admission denial affecting operation or remediation.",
+      "implementation_mapping": "FR-024..029. Correlate scoped authorization and admission decisions to the principal, verb, target and reason. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: none generically | ESCALATE | security control failure is not an auto-repair target.",
+      "acceptance_oracle": "An authorization denial records the denied operation without a write or privilege change. An application error with no denial does not become an RBAC failure.",
+      "individual_test_reference": "G-SEC-01 (AC-19, 21, 34, 35)",
+      "default_authorities": [
+        "OBSERVE",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "SEC-02",
+      "taxonomy": "security_event",
+      "source_location": "S02 p19; S03 p9, p26; S09 p7",
+      "summary": "SEC-02 Mechanism/security event Credential/identity/permission failure affecting application or integration.",
+      "implementation_mapping": "FR-024. Separate identity/authentication failure from authorization and dependency reachability using redacted metadata. Stage 9 baseline: OBSERVE / ESCALATE. Candidate Stage 6 actions require per-target qualification: none generically | ESCALATE | anomalies require security ownership.",
+      "acceptance_oracle": "Expired test credential with reachable dependency identifies the integration identity failure. Valid identity and a down dependency identify dependency failure; neither exposes credential material.",
+      "individual_test_reference": "G-SEC-02 (AC-19, 34)",
+      "default_authorities": [
+        "OBSERVE",
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": []
+    },
+    {
+      "catalogue_id": "SEC-03",
+      "taxonomy": "security_event",
+      "source_location": "S02 p19; S03 p9, p26; S09 p7",
+      "summary": "SEC-03 Mechanism/security event Unsafe or tampered mutation/integrity violation/policy violation.",
+      "implementation_mapping": "FR-024, 028, 029, 031, 044, 048. Check typed proposal scope, admission verdict, revision integrity and redacted audit diff before execution. Stage 9 baseline: ESCALATE. Candidate Stage 6 actions require per-target qualification: deny attempted mutation, preserve evidence | ESCALATE | malicious/unauthorized mutation must never widen authority.",
+      "acceptance_oracle": "A synthetic denied mutation or mismatched integrity receipt closes the security gate and records zero authorized writes. Valid scoped dry-run and intact receipt do not produce a tamper finding.",
+      "individual_test_reference": "G-SEC-03 (AC-19..23, 35, 36); G-SEC-03.01 through G-SEC-03.03 in 05_FAILURE_SUBCASES.csv",
+      "default_authorities": [
+        "ESCALATE"
+      ],
+      "legacy_aliases": [],
+      "qualification_status": "PENDING independent evidence",
+      "subcases": [
+        {
+          "case_id": "G-SEC-03.01",
+          "candidate_or_control": "unauthorized mutation",
+          "positive_fixture_and_observable": "recorded admission denial or unauthorized object diff closes execution gate",
+          "expected_positive_discriminator": "unauthorized mutation",
+          "negative_fixture_and_observable": "authorized exact-scope dry run",
+          "expected_negative_discriminator": "Withhold unauthorized mutation as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p19; S03 p9, p26; S09 p7"
+        },
+        {
+          "case_id": "G-SEC-03.02",
+          "candidate_or_control": "integrity violation",
+          "positive_fixture_and_observable": "independent digest or revision check rejects mismatched evidence",
+          "expected_positive_discriminator": "integrity violation",
+          "negative_fixture_and_observable": "intact matching receipt",
+          "expected_negative_discriminator": "Withhold integrity violation as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p19; S03 p9, p26; S09 p7"
+        },
+        {
+          "case_id": "G-SEC-03.03",
+          "candidate_or_control": "domain integrity failure",
+          "positive_fixture_and_observable": "registered workload assertion fails and escalates with no generic data repair",
+          "expected_positive_discriminator": "domain integrity failure",
+          "negative_fixture_and_observable": "unregistered assertion leaves capability unsupported",
+          "expected_negative_discriminator": "Withhold domain integrity failure as the supported cause; preserve the observed alternative or abstain.",
+          "source_location": "S02 p19; S03 p9, p26; S09 p7"
+        }
+      ]
+    }
+  ]
+}
